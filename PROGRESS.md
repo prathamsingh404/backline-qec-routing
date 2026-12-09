@@ -18,3 +18,22 @@ Problems corrected: isolated portable results from the Linux integration claim.
 Remaining blockers: Linux runtime reproduction.
 Original specification alignment: Phase 0 precedes implementation.
 Next implementation tasks: validate the three code families and prepared decoder contracts.
+
+Checkpoint: Portable correctness
+Date: 2026-12-09
+Current phase: 2–3
+Current commit: ae2c16e (parent)
+
+Completed requirements: repetition validation, Steane CSS and joint decoding, both surface memory bases.
+Files created or modified: pyproject.toml, uv.lock, workloads.py, test_workloads.py.
+Tests executed: uv sync --frozen --extra test and python -m pytest -q.
+Observed results: five passing tests, including all 16,384 Steane Pauli patterns and both modes of batched reference matching.
+Research sources consulted: PyMatching documentation, Stim API and Error Correction Zoo Steane stabilizers.
+Assumptions introduced: perfect Steane checks, independent per-qubit draws, four circuit fault knobs sharing p for surface memory.
+Assumptions verified: parity labels distinguish degenerate logical classes; Stim emits one observable in each memory basis.
+Unverified assumptions: speed advantage of either table.
+Problems identified: ties between equiprobable Steane logical classes.
+Problems corrected: prefer the CSS choice on a numerical tie.
+Remaining blockers: Linux dispatch.
+Original specification alignment: correctness precedes timings and policy sweeps.
+Next implementation tasks: calibrate, measure and compare paired policies.

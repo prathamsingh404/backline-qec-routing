@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools==80.9.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qec-routing"
+version = "0.1.0"
+description = "Paired CPU experiments for deadline-aware QEC decoder selection"
+requires-python = ">=3.11,<3.13"
+dependencies = ["numpy==2.4.6", "scipy==1.17.1", "stim==1.16.0", "pymatching==2.4.0", "matplotlib==3.11.2"]
+
+[project.optional-dependencies]
+test = ["pytest==9.2.0"]
+
+[project.scripts]
+qec-routing = "qec_routing.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
