@@ -1,0 +1,35 @@
+{
+  "shots": 12000,
+  "warmup": 512,
+  "seeds": [
+    1429,
+    1447
+  ],
+  "deadlines_us": [
+    6,
+    15
+  ],
+  "policies": [
+    "static_fast",
+    "static_strong",
+    "deadline",
+    "deadline_fixed",
+    "deadline_quantile",
+    "deadline_refresh"
+  ],
+  "cases": [
+    {
+      "name": "z5-holdout",
+      "code": "surface",
+      "distance": 5,
+      "rounds": 5,
+      "basis": "z",
+      "prior": 0.008,
+      "noise": [
+        0.008
+      ],
+      "threshold": 10
+    }
+  ],
+  "block_shots": 64
+}

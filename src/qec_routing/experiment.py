@@ -56,7 +56,8 @@ def environment():
                             r"HARDWARE\DESCRIPTION\System\CentralProcessor\0") as key:
             cpu = winreg.QueryValueEx(key, "ProcessorNameString")[0].strip()
     return dict(python=platform.python_version(), os=platform.platform(), cpu=cpu,
-                logical_cpus=os.cpu_count(), nvidia_gpu=gpu, versions=packages,
+                logical_cpus=os.cpu_count(),
+                affinity=sorted(os.sched_getaffinity(0)) if hasattr(os,"sched_getaffinity") else None, nvidia_gpu=gpu, versions=packages,
                 backend="portable_cpu", backline_verified=False,
                 catalyst_importable=util.find_spec("catalyst") is not None,
                 thread_env={k:os.getenv(k) for k in ("OMP_NUM_THREADS","OPENBLAS_NUM_THREADS",
@@ -91,7 +92,14 @@ def calibration(case, pair, size, seed):
         result = probe.run(s)
         elapsed_at_decision = result[6] - result[5]
         reserves.append(result[-2] - elapsed_at_decision - result[-4])
-    return dict(medians=medians, reserve_ns=float(np.median(reserves)),
+    # Only calibration shots enter these distributions.
+    bins = (np.asarray(weights) >= 4).astype(int) + (np.asarray(weights) >= 10)
+    quantiles = []
+    for group in range(3):
+        selected = bins == group
+        quantiles.append([float(np.quantile(np.asarray(x)[selected] if selected.sum() >= 8 else x, .75))
+                          for x in costs])
+    return dict(weight_quantiles=quantiles, medians=medians, reserve_ns=float(np.median(reserves)),
                 first_calls=[x[0] for x in costs], mean_weight=float(np.mean(weights)),
                 random_fraction=float(np.mean(np.array(weights) >= case.threshold)))
 
@@ -112,7 +120,7 @@ def measure_cell(stream, case, seed, deadline, order, pair, cal, inputs, labels,
     routers = {p: Router(pair, p, deadline, case.threshold, case.risk_threshold,
                          cal["medians"].copy(), random.Random(derive_seed(seed,40)),
                          cal["mean_weight"], cal["mean_weight"], cal["random_fraction"],
-                         cal["reserve_ns"]) for p in order}
+                         cal["reserve_ns"], cal["weight_quantiles"]) for p in order}
     # Separate spools keep the raw format grouped while rotating actual execution.
     with ExitStack() as stack:
         spools = {}

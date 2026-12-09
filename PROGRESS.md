@@ -112,3 +112,7 @@ Observed results: reference replay passed for 55,296 Linux policy observations. 
 Assumptions and corrections: the matched Linux beta-1 dependencies use an eight-byte detector payload. Acquisition used distance 3 and the host selected the decoder before each QNode call. Direct Python, direct native and QNode trials share input hashes. Compiled call latency includes frontend and simulated readout time. Running the official demo alone cannot establish decoder accuracy, so the expected replies and logical predictions were tested separately.
 
 Remaining scope: the CPU acceptance items are complete. Heterogeneous hardware, physical qubit feedback and cross-host timing generalization are outside the measured scope. Public CI and maintainer review await authorization to publish.
+
+### Source-review checkpoint 1
+
+Inspected the acquisition code, source audit, original reports, current installation instructions and tagged callback headers. Prespecified held-out sessions and implemented refresh and weight-conditioned p75 estimators. Re-read the specification and inspected the original stage timings (1.30, 1.24, 20.79 and 0.57 microseconds for feature, decision, decode and update). All 19 portable tests passed, including forced exploration and fixed quantile tests.

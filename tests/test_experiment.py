@@ -89,3 +89,17 @@ def test_pipeline_and_stored_schema(tmp_path,block_shots):
     assert all(r["p999_us"] is None for r in summary)
     assert len({r["case"] for r in summary})==3
     assert json.loads((run/"metadata.json").read_text())["status"]=="complete"
+
+def test_calibrated_quantile_and_bounded_refresh(monkeypatch):
+    from qec_routing import routing
+    ticks = iter(range(0, 100000, 10))
+    monkeypatch.setattr(routing, "now", lambda: next(ticks))
+    pair = Decoders(("fast", "strong"), (lambda s: 0, lambda s: 1), int.bit_count)
+    router = Router(pair, "deadline_quantile", 100, 2, .1, [10, 90],
+                    random.Random(1), 0, 0, .5, weight_quantiles=((10, 90), (20, 30), (30, 40)))
+    assert router.run(3)[0] == 0
+    assert router.run(15)[0] == 1
+    assert router.estimates == [10, 90]
+    router.policy = "deadline_refresh"
+    roles = [router.run(0)[0] for _ in range(70)]
+    assert [i for i, role in enumerate(roles) if role] == [32, 65]

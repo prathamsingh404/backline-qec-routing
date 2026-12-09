@@ -11,7 +11,7 @@ from matplotlib.lines import Line2D
 from .config import POLICIES, read_config
 
 COLORS = dict(zip(POLICIES, ["#0072B2","#D55E00","#999999","#009E73","#CC79A7",
-                             "#56B4E9","#8064A2","#A06530","#303030","#B47B00"],strict=True))
+                             "#56B4E9","#8064A2","#A06530","#303030","#B47B00","#8C564B","#007F70"],strict=True))
 
 
 def read(path):

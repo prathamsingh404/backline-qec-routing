@@ -21,11 +21,16 @@ class Router:
     # Expected post-decision bookkeeping cost, measured on separate warm-up shots.
     reserve_ns: float = 0.
 
+    weight_quantiles: tuple = ()
+    step: int = 0
+    last_used: tuple = (0, 0)
+
     def run(self, syndrome):
         start = now()
         policy = self.policy
         weight = risk = predicted = predicted_total = decision_time = None
-        if policy in ("syndrome", "deadline", "deadline_fixed", "drift", "fast_then_strong"):
+        if policy in ("syndrome", "deadline", "deadline_fixed", "drift", "fast_then_strong",
+                      "deadline_quantile", "deadline_refresh"):
             weight = int(self.pair.weight(syndrome))
         elif policy == "confidence":
             risk = self.pair.fast_risk(syndrome)
@@ -47,17 +52,24 @@ class Router:
                 threshold = max(1, threshold - 1)
             strong = weight >= threshold
 
-        if policy in ("deadline", "deadline_fixed", "deadline_no_weight", "confidence"):
+        if policy in ("deadline", "deadline_fixed", "deadline_no_weight", "confidence", "deadline_refresh", "deadline_quantile"):
+            estimates = self.estimates
+            if policy == "deadline_quantile":
+                estimates = self.weight_quantiles[int(weight >= 4) + int(weight >= 10)]
             decision_time = now()
             remaining = self.budget_ns - (decision_time - start) - self.reserve_ns
-            if self.estimates[int(strong)] > remaining:
+            if estimates[int(strong)] > remaining:
                 other = int(not strong)
-                if self.estimates[other] <= remaining:
+                if estimates[other] <= remaining:
                     strong = bool(other)
                 else:
                     fallback = True
-                    strong = self.estimates[1] < self.estimates[0]
-            predicted = self.estimates[int(strong)]
+                    strong = estimates[1] < estimates[0]
+            if policy == "deadline_refresh":
+                oldest = int(self.last_used[1] < self.last_used[0])
+                if self.step - self.last_used[oldest] >= 32:
+                    strong = bool(oldest)
+            predicted = estimates[int(strong)]
             predicted_total = decision_time - start + predicted + self.reserve_ns
         decided = now()
         if policy == "fast_then_strong":
@@ -70,9 +82,13 @@ class Router:
             prediction = self.pair.decode[int(strong)](syndrome)
         decoded = now()
         decode_ns = decoded - decided
-        if policy in ("deadline", "deadline_no_weight", "confidence"):
+        if policy in ("deadline", "deadline_no_weight", "confidence", "deadline_refresh"):
             index = int(strong)
             self.estimates[index] += .1 * (decode_ns - self.estimates[index])
+            if policy == "deadline_refresh":
+                self.step += 1
+                self.last_used = ((self.last_used[0], self.step) if index else
+                                  (self.step, self.last_used[1]))
         elif policy == "drift":
             self.recent_weight += .05 * (weight - self.recent_weight)
         end = now()
