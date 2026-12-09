@@ -1,5 +1,7 @@
 # Portable decoder and policy interfaces
 
+The portable interface described here also drives the Linux surface-memory comparison. In that study each selected decode packs the syndrome and calls either the native matching responder directly or a compiled Backline QNode using CPU memcpy. The measured service interval includes the selected call and the return of its logical result. The [Linux runtime study](backline_cpu.md) describes the frame, decoder IDs, timing boundaries and validated circuit.
+
 The experiment prepares two callables per code, an observable weight function and an optional model-based risk lookup. Each decoder accepts one syndrome and returns a logical class as an integer. There is one synchronous CPU available. The prepared object owns the tables or graph for the entire trial. Exceptions fail the run and preserve its partial data and failed status. Analysis accepts complete runs only.
 
 **Repetition.** Three independent bit faults represent an encoded bit with perfect parity checks. Syndrome bit 0 is the parity of qubits 0 and 1, bit 1 the parity of qubits 1 and 2. The target is whether a reference qubit (0) flipped. The minimum-weight recovery fails exactly when at least two bits flipped. The second role intentionally uses the same lookup as an equality control.

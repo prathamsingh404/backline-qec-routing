@@ -1,0 +1,8 @@
+{"syndrome": 0, "decoded_low_byte": 255, "decoder": "steane_coprocessor", "qnode_wall_ns": [15688314397, 2708497, 2461476, 1407047, 1364371, 1642679, 1607609, 1713674], "first_includes_jit": true}
+{"syndrome": 1, "decoded_low_byte": 6, "decoder": "steane_coprocessor", "qnode_wall_ns": [1748881, 1586097, 1874570, 1940239, 1700437, 2152311, 1666514, 1980250], "first_includes_jit": false}
+{"syndrome": 2, "decoded_low_byte": 4, "decoder": "steane_coprocessor", "qnode_wall_ns": [2114741, 2281545, 2076570, 1671394, 1790427, 2100763, 2439226, 1740883], "first_includes_jit": false}
+{"syndrome": 3, "decoded_low_byte": 5, "decoder": "steane_coprocessor", "qnode_wall_ns": [1949776, 2140325, 1686801, 1306305, 1388698, 1112557, 1625744, 1387833], "first_includes_jit": false}
+{"syndrome": 4, "decoded_low_byte": 0, "decoder": "steane_coprocessor", "qnode_wall_ns": [1600085, 1575833, 1611257, 1498871, 1914453, 1479778, 1316681, 1892752], "first_includes_jit": false}
+{"syndrome": 5, "decoded_low_byte": 3, "decoder": "steane_coprocessor", "qnode_wall_ns": [1566601, 1430983, 1230277, 1592802, 1664785, 2373948, 1533999, 1665879], "first_includes_jit": false}
+{"syndrome": 6, "decoded_low_byte": 1, "decoder": "steane_coprocessor", "qnode_wall_ns": [1540881, 1727117, 1274737, 1126516, 1420488, 1848395, 1879254, 1166197], "first_includes_jit": false}
+{"syndrome": 7, "decoded_low_byte": 2, "decoder": "steane_coprocessor", "qnode_wall_ns": [1999424, 2340438, 1585791, 1972588, 2403827, 1696219, 1823791, 2588905], "first_includes_jit": false}

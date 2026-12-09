@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "run_id": "20261209T173519Z-bc5db612",
+  "timestamp": "2026-12-09T17:35:19.142110+00:00",
+  "config_sha256": "9097c79acdfa3586dd83cbb08b2141bbdf05308a1ef46035b936f2d0e1e9c02b",
+  "git": "87802c18fe85e1144f2044043f18e3d896c84d3a",
+  "git_status": "",
+  "environment": {
+    "python": "3.11.16",
+    "os": "Windows-10-10.0.29716-SP0",
+    "cpu": "AMD Ryzen 7 260 w/ Radeon 780M",
+    "logical_cpus": 16,
+    "nvidia_gpu": "NVIDIA GeForce RTX 5050 Laptop GPU, 621.40, 8151 MiB",
+    "versions": {
+      "numpy": "2.4.6",
+      "scipy": "1.17.1",
+      "stim": "1.16.0",
+      "pymatching": "2.4.0",
+      "matplotlib": "3.11.2",
+      "pennylane-catalyst": null,
+      "pennylane": null,
+      "pennylane-lightning": null,
+      "jax": null,
+      "jaxlib": null
+    },
+    "backend": "portable_cpu",
+    "backline_verified": false,
+    "catalyst_importable": false,
+    "thread_env": {
+      "OMP_NUM_THREADS": null,
+      "OPENBLAS_NUM_THREADS": null,
+      "MKL_NUM_THREADS": null
+    }
+  },
+  "clock": {
+    "implementation": "QueryPerformanceCounter()",
+    "monotonic": true,
+    "adjustable": false,
+    "resolution": 1e-07
+  },
+  "study_backline_revision": "7cf53dffd52a6ba8d7a8720e661daa1e7b711faa",
+  "batch_size": 1,
+  "status": "complete",
+  "cells": [
+    {
+      "case": "z5-holdout",
+      "seed": 811,
+      "deadline_ns": 15000,
+      "input_sha256": "6561d3cb3c54e6bdd9eb56ecfce06310bbacf123177eb052d596e372eb6a42cc",
+      "decoders": [
+        "mwpm",
+        "correlated_mwpm"
+      ],
+      "setup_ns": 26114800,
+      "calibration": {
+        "medians": [
+          12950.0,
+          23750.0
+        ],
+        "reserve_ns": 800.0,
+        "first_calls": [
+          949200,
+          2047600
+        ],
+        "mean_weight": 12.26953125,
+        "random_fraction": 0.6953125
+      },
+      "order": [
+        "static_fast",
+        "static_strong",
+        "syndrome",
+        "deadline_no_weight",
+        "deadline_fixed",
+        "deadline"
+      ],
+      "block_shots": 128
+    }
+  ],
+  "timer_pair_median_ns": 100.0
+}

@@ -30,9 +30,10 @@ def compiled_decode(path):
 
     def decode(payload, role):
         prediction, valid = run(payload, np.uint32(role))
-        if float(valid) < 0.99 or abs(float(prediction)) < 0.99:
+        prediction = float(prediction)
+        if not (0.99 <= float(valid) <= 1.01 and 0.99 <= abs(prediction) <= 1.01):
             raise RuntimeError("unexpected matching responder readout")
-        return int(float(prediction) < 0)
+        return int(prediction < 0)
 
     return decode
 

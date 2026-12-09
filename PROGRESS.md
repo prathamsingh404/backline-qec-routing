@@ -94,3 +94,21 @@ Problems corrected: retained that counterexample, implemented counterbalanced re
 Remaining blockers: Linux Backline demo/QNode execution, PyMatching coprocessor integration and heterogeneous hardware measurements.
 Original specification alignment: portable scientific claims are scoped to actual measurements; blocked integration criteria are explicitly marked.
 Next implementation tasks: Linux verification of the prepared known-answer check when a supported environment becomes available.
+
+## Linux CPU integration and final reproduction
+
+Date: 2026-12-09
+
+Acquisition commit: `87802c18fe85e1144f2044043f18e3d896c84d3a`. The three Linux run manifests record clean source trees.
+
+Completed requirements: actual Backline CPU execution, two native matching modes, a paired three-backend comparison, measured transport calls, repeated Windows processes, archived results and reproduction instructions.
+
+Files and research sources: [Linux implementation and tagged upstream dependencies](docs/backline_cpu.md), [experimental report](docs/manuscript.md), [evidence matrix](REQUIREMENTS_MATRIX.md) and [proposal](docs/upstream/contribution_proposal.md).
+
+Tests executed: Linux official demo and eight Steane known answers, C++ lifecycle and concurrent decode tests with address and undefined-behavior sanitizers, Windows and Linux pytest, independent clean Linux dependency install and source build, compiled QNode smoke and reference replay. Each of the two Windows repeats passed all 600,000 record checks.
+
+Observed results: reference replay passed for 55,296 Linux policy observations. At 3 ms ordinary, correlated and routed QNode execution returned a correct result on time on 86.10%, 85.71% and 85.58% of shots. The persistent Steane transport trace contains 10,000 checked rounds after warm-up. The full archive contains 4,465,296 policy observations in 11 runs, excluding smoke tests and the transport trace.
+
+Assumptions and corrections: the matched Linux beta-1 dependencies use an eight-byte detector payload. Acquisition used distance 3 and the host selected the decoder before each QNode call. Direct Python, direct native and QNode trials share input hashes. Compiled call latency includes frontend and simulated readout time. Running the official demo alone cannot establish decoder accuracy, so the expected replies and logical predictions were tested separately.
+
+Remaining scope: the CPU acceptance items are complete. Heterogeneous hardware, physical qubit feedback and cross-host timing generalization are outside the measured scope. Public CI and maintainer review await authorization to publish.

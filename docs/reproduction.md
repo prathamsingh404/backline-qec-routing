@@ -47,17 +47,19 @@ c++ -std=c++17 -O2 -I "$c" native/tests/check_upstream_steane.cpp "$c/cpu/steane
 ./check-steane
 ```
 
-This executable was tested with MinGW GCC 6.3.0 on Windows. It links directly to the responder. With the separate supported Linux Backline environment, first run the official example and then run `python scripts/verify_backline.py --library /path/to/libsteane_coprocessor_cpu.so --frontend pennylane` (or pennylane2 for the corresponding frontend). The optional check uses an actual QNode, a local memcpy coprocessor, and all eight Steane syndromes. Each bit readout includes a complete QNode invocation. Its Linux execution and timing remain unverified here. See [the reproduction log](research/backline_reproduction.md).
+This direct responder executable passed under MinGW GCC 6.3.0. For actual Linux QNode execution use the [tested Backline CPU instructions](backline_cpu.md).
 
-For an independent readback of the archived records on the measured platform, run:
+To verify the archived Windows runs, use the portable environment on the measured Windows host.
 
 ```powershell
-$runDirs = (Get-ChildItem results -Recurse -Filter metadata.json).Directory.FullName
+$studies = Get-ChildItem results -Directory | Where-Object { $_.Name -notlike 'linux-*' }
+$runDirs = ($studies | Get-ChildItem -Recurse -Filter metadata.json).Directory.FullName
 uv run --frozen python scripts/verify_results.py $runDirs
 ```
 
-```sh
-uv run --frozen python scripts/verify_results.py results/*/*/
-```
+To verify the archived Linux runs, use the Linux environment in the [Backline reproduction guide](backline_cpu.md) and execute `python scripts/verify_results.py results/linux-*/*/` from the project root.
 
 This regenerates the input bytes, compares their digests, runs both reference decoders and checks each selected prediction, ground truth, logical failure, interval sum and deadline flag against the compressed CSV. It also checks the summary counts. A differing Stim stream on another platform can prevent bit-for-bit replay; analyzing the archived bytes remains possible there. The interleaved and holdout figures additionally include a CDF and the no-weight/frozen-estimate ablations.
+
+
+For the additional Windows sessions, the exact configs are stored inside results/interleaved-repeat/RUN/config.json. Run each config in a separate benchmark process, then analyze and verify its new run directory. The additional Linux data uses different packages. For those results follow [the Linux reproduction guide](backline_cpu.md).

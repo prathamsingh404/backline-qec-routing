@@ -1,6 +1,6 @@
 # Backline QEC Routing
 
-When a decoder has a deadline, how often does switching produce a correct logical result in time? This independent research repository compares decoder choices on identical simulated syndromes and charges for the routing decision itself. It includes a portable CPU benchmark, a source-level Backline audit and a test of Catalyst’s native Steane responder.
+When a decoder has a deadline, how often does switching produce a correct logical result in time? This independent research repository compares decoder choices on identical simulated syndromes and charges for the routing decision itself. The same surface-memory inputs also run through a compiled Backline CPU circuit, allowing a direct comparison with portable Python and native C++ decoding.
 
 **On the measured laptop, ordinary PyMatching had the highest timely success of the six policies in the counterbalanced distance-5 experiment.** At a 15 µs classical service budget, deadline routing improved timely success over always using correlated matching, but lost 13.52 percentage points against ordinary matching. Correlated matching gave the lowest logical error rate. Each policy processed the same 100,000 simulated Z-memory shots, with 128-shot timing blocks rotated across policies.
 
@@ -31,7 +31,7 @@ The benchmark prints its new run directory. Supply that path to `qec-routing ana
 
 - Three-bit repetition validates bit order and logical scoring. Steane compares independent CSS lookup with an exact joint logical-class lookup. Rotated surface memory uses Stim and ordinary/correlated PyMatching at distances 3, 5 and 7. Both X and Z memory are supported.
 - Static, randomized, weight, paid escalation, deadline, drift and Steane model-risk policies share prepared decoders. An ablation freezes latency estimates and another removes the weight feature. The runner stores every shot, the unchanged configuration, runtime metadata, seeds and an input checksum.
-- Backline’s prior work covers fixed responders, heterogeneous placement and hierarchical decoding. This study evaluates the cost of choosing a decoder on each shot. The portable timing loop runs directly on Windows. The official C++ responder passed the native contract test. The Linux QNode check remains blocked because the registered WSL2 disk is missing. [Source audit](docs/research/backline_architecture.md) · [Coverage and gap](docs/research/gap_analysis.md) · [Runtime reproduction](docs/research/backline_reproduction.md)
+- A compiled Backline CPU QNode now dispatches ordinary and correlated PyMatching through a native callback. Linux replay verified all 55,296 observations across three execution paths. At distance 3 and a 3 ms deadline the QNode returned timely correct results on 86.10% of shots with ordinary matching and 85.58% with deadline routing. [Runtime study and reproduction](docs/backline_cpu.md) · [Source audit](docs/research/backline_architecture.md)
 
 ## Repository guide
 
