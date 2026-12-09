@@ -1,0 +1,5 @@
+# Scope of the gap
+
+Backline already provides placement, decoder IDs, local and remote callbacks, BP/Triton, ONNX and hierarchical decoding. Decoder switching already has independent prior art. The bounded question left by the inspected demonstrations is whether shot-wise selection improves timely logical success over both fixed choices, on paired inputs, when its measured decision cost is charged. A fixed two-stage example and a fixed-responder latency trace do not provide the joint predictions and timings needed to answer that question.
+
+Steane permits exhaustive checking and closed-form conditional risk under a specified noise prior. Repeated surface memory permits graph-based decoders and distance scaling. Both are feasible on a CPU. Sparse inputs, tabulated strong decoders, inaccurate cost estimates and timer overhead could all defeat routing. A useful experiment can therefore produce a negative result. Evidence on Backline placement costs requires exercising the runtime on Linux. The portable comparison addresses only the host-policy part of the question. See [benchmark coverage](benchmark_coverage_matrix.md) and [related work](related_work.md).

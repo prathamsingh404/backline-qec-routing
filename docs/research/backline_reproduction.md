@@ -1,0 +1,7 @@
+# Local reproduction boundary
+
+On 2026-12-09 the native host reported AMD Ryzen 7 260, 24,841,998,336 bytes of physical RAM and RTX 5050 Laptop GPU (8151 MiB, driver 621.40). Ubuntu is registered as WSL version 2. Starting it with `wsl -d Ubuntu -- uname -a` fails before Linux starts with `Wsl/Service/CreateInstance/MountDisk/HCS/ERROR_PATH_NOT_FOUND` for its ext4.vhdx. The Docker CLI and daemon were unavailable. No system repair was performed.
+
+The pinned Catalyst GitHub release API returned an empty assets list when inspected. A project-local Windows Python 3.11 resolve of pennylane-catalyst==0.16.0b2 against the release wheel listing returned no compatible version. Upstream specifies Linux for demo 1. Demo 1 and its responder were inspected. Execution, compilation time and transport timings remain blocked. Remote demos additionally require configured hardware.
+
+On a working Linux installation start with [the pinned installation guide](https://github.com/PennyLaneAI/backline/blob/7cf53dffd52a6ba8d7a8720e661daa1e7b711faa/INSTALL.md), section 1.3. If beta wheels are unavailable use the documented Catalyst source build with transport and executor enabled. Verify import compatibility first: the December demo imports pennylane2, while the inspected beta frontend is under pennylane. From the matched upstream demos directory run `python demo_1_local_cpu_to_local_cpu_memcpy.py`. Keep its stdout and revisions. Its GHZ samples alone cannot establish decoding accuracy on noisy inputs.

@@ -1,0 +1,1 @@
+Read PROJECT_SPEC.md, RESEARCH_LOG.md, docs/research/backline_architecture.md, REQUIREMENTS_MATRIX.md and PROGRESS.md before modifying this project. Test decoding against logical equivalence. Keep evaluation labels outside routing and initialization outside steady-state timing. Preserve source and measurement provenance in research claims.
