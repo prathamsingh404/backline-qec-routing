@@ -1,6 +1,7 @@
 """Per-repetition statistics and paired moving-block comparisons on chronological shots."""
 import csv
 import gzip
+import hashlib
 from itertools import groupby
 import json
 from pathlib import Path
@@ -52,8 +53,8 @@ def stats(rows, key, stationary):
     n = len(rows)
     deadline = int(key["deadline_ns"])
     over = total[miss.astype(bool)] - deadline
-    independent = key["policy"] in ("static_fast","static_strong","random","syndrome","fast_then_strong","deadline_fixed")
-    low, high = wilson(sum(err), n) if stationary and independent and key["policy"] != "deadline_fixed" else (None, None)
+    independent = key["policy"] in ("static_fast","static_strong","random","syndrome","fast_then_strong")
+    low, high = wilson(sum(err), n) if stationary and independent else (None, None)
     targets = [.5,.9,.95,.99,.999]
     pct = np.quantile(total, targets)/1000
     pred_rows = [r for r in rows if r["predicted_decode_ns"]]
@@ -79,9 +80,14 @@ def analyze(run):
     meta = json.loads((run/"metadata.json").read_text())
     if meta["status"] != "complete" or meta["schema"] != 1:
         raise ValueError("expected a complete schema-1 run")
+    if hashlib.sha256((run/"config.json").read_bytes()).hexdigest() != meta["config_sha256"]:
+        raise ValueError("stored configuration hash mismatch")
     cfg = read_config(run/"config.json")
     cases = {c.name:c for c in cfg.cases}
     summary, paired, curves, calibration = [], [], [], []
+    expected = {(c.name,s,round(d*1000),p) for c in cfg.cases for s in cfg.seeds
+                for d in cfg.deadlines_us for p in cfg.policies}
+    seen = set()
     with gzip.open(run/"shots.csv.gz","rt", newline="") as stream:
         reader = csv.DictReader(stream)
         if tuple(reader.fieldnames) != HEADER:
@@ -92,6 +98,10 @@ def analyze(run):
             outcomes = {}
             actual_ref = None
             for policy, group in groupby(records, lambda r:r["policy"]):
+                identity = (name,seed,deadline,policy)
+                if identity in seen or identity not in expected:
+                    raise ValueError(f"unexpected or duplicated result group {identity}")
+                seen.add(identity)
                 rows = list(group)
                 if len(rows) != cfg.shots or any(int(r["shot"])!=i for i,r in enumerate(rows)):
                     raise ValueError("incomplete or misordered shot sequence")
@@ -134,6 +144,8 @@ def analyze(run):
                         baseline=baseline,delta_timely=diff.mean(),low=lo,high=hi,
                         delta_ler=(err-outcomes[baseline][0]).mean(),
                         wins=int(sum(diff>0)),losses=int(sum(diff<0))))
+    if seen != expected:
+        raise ValueError("raw stream missing configured result groups")
     write_table(run/"summary.csv",summary)
     write_table(run/"paired.csv",paired)
     write_table(run/"quantiles.csv",curves)

@@ -56,3 +56,22 @@ Problems corrected: estimated a post-decision reserve from held-out warm-up and 
 Remaining blockers: actual Backline execution and runtime overhead.
 Original specification alignment: no simulated transport or hidden noise in the portable policy.
 Next implementation tasks: run all predeclared seeds, plot and interpret the full matrix.
+
+Checkpoint: Prespecified evaluation, follow-up design and ABI review
+Date: 2026-12-09
+Current phase: 7–8
+Current commit: be9d6f5 (parent)
+
+Completed requirements: four configured studies across three seeds; measured deadline, stationary noise, drift, scaling, calibration and policy ablations.
+Files created or modified: results, plots.py, additional holdout configuration, native/tests/check_upstream_steane.cpp and optional Linux verification.
+Tests executed: four benchmark/analyze commands, native MinGW build of the official callback, independent Stim stabilizer-state test; 16 Python tests passed.
+Observed results: at 15 microseconds ordinary matching had the highest timely success among the two fixed policies and the deadline policy in the distance-five Z sweep.
+Research sources consulted: Catalyst v0.16.0b2 Steane callback and PyMatching 2.4.0 wheel contents.
+Assumptions introduced: post-hoc tail follow-up with a new seed, 100,000 shots and a no-weight ablation at the middle budget, fixed before running it.
+Assumptions verified: reference callback returns the expected physical index on 16 calls and rejects four invalid buffer cases.
+Unverified assumptions: portability of measured crossover budgets.
+Problems identified: dropouts or duplicated policy groups could evade row-count-only analysis.
+Problems corrected: validate configuration digest and complete expected group identities on analysis.
+Remaining blockers: Linux runtime and hardware placements.
+Original specification alignment: no portable measurement is labeled a Backline timing.
+Next implementation tasks: collect held-out tail measurements and finish evidence-linked report.

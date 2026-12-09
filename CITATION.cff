@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "Cite the repository with the benchmark source revision, configuration and run identifier."
+title: "Backline QEC Routing: A Paired CPU Study of Deadline-Aware Decoder Selection"
+authors:
+  - name: "backline-qec-routing contributors"
+repository-code: "https://github.com/prathamsingh404/backline-qec-routing"
+type: software
+license: Apache-2.0
+version: 0.1.0

@@ -35,7 +35,7 @@ class Router:
         fallback = False
         escalated = False
         first_ns = None
-        if policy == "static_strong":
+        if policy in ("static_strong", "deadline_no_weight"):
             strong = True
         elif policy == "random":
             strong = self.rng.random() < self.random_fraction
@@ -47,7 +47,7 @@ class Router:
                 threshold = max(1, threshold - 1)
             strong = weight >= threshold
 
-        if policy in ("deadline", "deadline_fixed", "confidence"):
+        if policy in ("deadline", "deadline_fixed", "deadline_no_weight", "confidence"):
             decision_time = now()
             remaining = self.budget_ns - (decision_time - start) - self.reserve_ns
             if self.estimates[int(strong)] > remaining:
@@ -70,7 +70,7 @@ class Router:
             prediction = self.pair.decode[int(strong)](syndrome)
         decoded = now()
         decode_ns = decoded - decided
-        if policy in ("deadline", "confidence"):
+        if policy in ("deadline", "deadline_no_weight", "confidence"):
             index = int(strong)
             self.estimates[index] += .1 * (decode_ns - self.estimates[index])
         elif policy == "drift":

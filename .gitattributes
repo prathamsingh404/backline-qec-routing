@@ -1,0 +1,4 @@
+# Preserve bytes used to compute the recorded configuration hashes.
+results/**/config.json -text
+*.gz binary
+*.png binary

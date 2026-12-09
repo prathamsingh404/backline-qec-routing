@@ -4,7 +4,7 @@ import math
 from pathlib import Path
 
 POLICIES = ("static_fast", "static_strong", "random", "syndrome", "deadline",
-            "fast_then_strong", "confidence", "drift", "deadline_fixed")
+            "fast_then_strong", "confidence", "drift", "deadline_fixed", "deadline_no_weight")
 
 
 @dataclass(frozen=True)

@@ -50,6 +50,21 @@ def test_joint_map_against_independent_pauli_enumeration():
         assert pair.fast_risk(s) == pytest.approx(1-row[pair.decode[0](s)]/sum(row))
 
 
+def test_steane_syndrome_against_encoded_stim_state():
+    masks = (0b1010101, 0b1100110, 0b1111000)
+    stabilizers = [stim.PauliString("".join(pauli if mask >> q & 1 else "_"
+                                          for q in range(7)))
+                   for pauli in ("X","Z") for mask in masks]
+    for q in range(7):
+        for fault, x, z in [("x",1,0),("y",1,1),("z",0,1)]:
+            sim = stim.TableauSimulator()
+            sim.set_state_from_stabilizers(stabilizers + [stim.PauliString("Z"*7)])
+            getattr(sim, fault)(q)
+            bits = [int(sim.peek_observable_expectation(check) < 0) for check in stabilizers]
+            observed = sum(bit << i for i,bit in enumerate(bits))
+            assert observed == steane_signature(q,x,z) >> 2
+
+
 @pytest.mark.parametrize("basis", ["x","z"])
 def test_surface_output_matches_batched_reference(basis):
     case = SimpleNamespace(code="surface", prior=.01, distance=3, rounds=3, basis=basis)
