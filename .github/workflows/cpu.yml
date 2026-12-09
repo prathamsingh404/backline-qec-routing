@@ -1,0 +1,14 @@
+name: Portable CPU
+on: [push, pull_request]
+jobs:
+  check:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --python 3.11 --frozen --extra test
+      - run: uv run --frozen pytest -q
+      - run: uv run --frozen qec-routing validate --config configs/experiments/smoke.json

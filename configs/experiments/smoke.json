@@ -1,0 +1,46 @@
+{
+  "shots": 200,
+  "warmup": 50,
+  "seeds": [
+    13
+  ],
+  "deadlines_us": [
+    10
+  ],
+  "policies": [
+    "static_fast",
+    "static_strong",
+    "syndrome",
+    "deadline",
+    "fast_then_strong",
+    "random"
+  ],
+  "cases": [
+    {
+      "name": "rep3",
+      "code": "repetition",
+      "noise": [
+        0.02
+      ],
+      "prior": 0.02
+    },
+    {
+      "name": "steane",
+      "code": "steane",
+      "noise": [
+        0.08
+      ],
+      "prior": 0.08
+    },
+    {
+      "name": "surface3",
+      "code": "surface",
+      "rounds": 3,
+      "distance": 3,
+      "noise": [
+        0.01
+      ],
+      "prior": 0.01
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "shots": 10000,
+  "warmup": 256,
+  "seeds": [
+    101,
+    211,
+    307
+  ],
+  "policies": [
+    "static_fast",
+    "static_strong",
+    "deadline"
+  ],
+  "deadlines_us": [
+    15
+  ],
+  "cases": [
+    {
+      "name": "z3",
+      "code": "surface",
+      "distance": 3,
+      "rounds": 3,
+      "basis": "z",
+      "prior": 0.008,
+      "noise": [
+        0.008
+      ],
+      "threshold": 6
+    },
+    {
+      "name": "z5",
+      "code": "surface",
+      "distance": 5,
+      "rounds": 5,
+      "basis": "z",
+      "prior": 0.008,
+      "noise": [
+        0.008
+      ],
+      "threshold": 10
+    },
+    {
+      "name": "z7",
+      "code": "surface",
+      "distance": 7,
+      "rounds": 7,
+      "basis": "z",
+      "prior": 0.008,
+      "noise": [
+        0.008
+      ],
+      "threshold": 14
+    },
+    {
+      "name": "x5",
+      "code": "surface",
+      "distance": 5,
+      "rounds": 5,
+      "basis": "x",
+      "prior": 0.008,
+      "noise": [
+        0.008
+      ],
+      "threshold": 10
+    },
+    {
+      "name": "z5-low",
+      "code": "surface",
+      "distance": 5,
+      "rounds": 5,
+      "basis": "z",
+      "prior": 0.008,
+      "noise": [
+        0.002
+      ],
+      "threshold": 10
+    },
+    {
+      "name": "z5-high",
+      "code": "surface",
+      "distance": 5,
+      "rounds": 5,
+      "basis": "z",
+      "prior": 0.008,
+      "noise": [
+        0.016
+      ],
+      "threshold": 10
+    }
+  ]
+}

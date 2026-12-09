@@ -1,0 +1,37 @@
+{
+  "shots": 10000,
+  "warmup": 256,
+  "seeds": [
+    101,
+    211,
+    307
+  ],
+  "policies": [
+    "static_fast",
+    "static_strong",
+    "syndrome",
+    "deadline",
+    "deadline_fixed",
+    "fast_then_strong",
+    "random"
+  ],
+  "deadlines_us": [
+    6,
+    15,
+    40
+  ],
+  "cases": [
+    {
+      "name": "z5",
+      "code": "surface",
+      "distance": 5,
+      "rounds": 5,
+      "basis": "z",
+      "prior": 0.008,
+      "noise": [
+        0.008
+      ],
+      "threshold": 10
+    }
+  ]
+}

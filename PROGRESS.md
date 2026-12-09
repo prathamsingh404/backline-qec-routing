@@ -37,3 +37,22 @@ Problems corrected: prefer the CSS choice on a numerical tie.
 Remaining blockers: Linux dispatch.
 Original specification alignment: correctness precedes timings and policy sweeps.
 Next implementation tasks: calibrate, measure and compare paired policies.
+
+Checkpoint: Instrumented policy pilot and integration review
+Date: 2026-12-09
+Current phase: 4–6
+Current commit: d3f78d9 (parent)
+
+Completed requirements: two static baselines, paid escalation, randomized, weight, deadline, calibrated Steane risk and history-based drift policies; cold and steady-state clocks; paired storage and analysis. Prepared an opt-in Linux responder verification script.
+Files created or modified: configs/experiments, routing.py, config.py, experiment.py, analysis.py, cli.py, verify_backline.py, test_experiment.py and CPU CI.
+Tests executed: paired 200-shot smoke experiment and analysis; 15 tests passed after instrumentation review.
+Observed results: pilot static Steane lookup path had sub-microsecond median in this run. Surface decoder medians were around 10–15 microseconds. Deadlines for the larger study were fixed from these scale estimates before evaluation.
+Research sources consulted: upstream Steane LUT, callback, placement and explicit decode sources.
+Assumptions introduced: classical receipt-to-prediction budget, serial single-shot service, equal-length noise segments, 0.1 EWMA gain, 256 warm-up shots for final evaluation.
+Assumptions verified: labels are passed only to the recorder; phase intervals partition total service time; both decoders are charged during escalation.
+Unverified assumptions: the prepared optional QNode check on Linux and benefit of deadline selection.
+Problems identified: decision and bookkeeping after budget inspection consume time.
+Problems corrected: estimated a post-decision reserve from held-out warm-up and exposed predicted completion separately from observed misses.
+Remaining blockers: actual Backline execution and runtime overhead.
+Original specification alignment: no simulated transport or hidden noise in the portable policy.
+Next implementation tasks: run all predeclared seeds, plot and interpret the full matrix.

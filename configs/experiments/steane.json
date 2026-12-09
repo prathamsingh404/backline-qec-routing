@@ -1,0 +1,40 @@
+{
+  "shots": 10000,
+  "warmup": 256,
+  "seeds": [
+    101,
+    211,
+    307
+  ],
+  "policies": [
+    "static_fast",
+    "static_strong",
+    "syndrome",
+    "deadline",
+    "deadline_fixed",
+    "fast_then_strong",
+    "random",
+    "confidence"
+  ],
+  "deadlines_us": [
+    1.5,
+    5
+  ],
+  "cases": [
+    {
+      "name": "steane-biased",
+      "code": "steane",
+      "noise": [
+        0.08
+      ],
+      "prior": 0.08,
+      "shares": [
+        0.15,
+        0.8,
+        0.05
+      ],
+      "risk_threshold": 0.1,
+      "threshold": 2
+    }
+  ]
+}
