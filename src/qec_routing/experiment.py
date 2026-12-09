@@ -1,5 +1,5 @@
 import csv
-from dataclasses import asdict
+from contextlib import ExitStack
 from datetime import datetime, timezone
 import gzip
 import hashlib
@@ -9,7 +9,9 @@ import os
 from pathlib import Path
 import platform
 import random
+import shutil
 import subprocess
+from tempfile import TemporaryFile
 from time import get_clock_info, perf_counter_ns as now
 from uuid import uuid4
 
@@ -99,6 +101,36 @@ def generate(case, size, seed):
     return inputs, labels, segments
 
 
+def measure_cell(stream, case, seed, deadline, order, pair, cal, inputs, labels, segments,
+                 block_shots):
+    routers = {p: Router(pair, p, deadline, case.threshold, case.risk_threshold,
+                         cal["medians"].copy(), random.Random(derive_seed(seed,40)),
+                         cal["mean_weight"], cal["mean_weight"], cal["random_fraction"],
+                         cal["reserve_ns"]) for p in order}
+    # Separate spools keep the raw format grouped while rotating actual execution.
+    with ExitStack() as stack:
+        spools = {}
+        if block_shots is not None:
+            for policy in order:
+                spools[policy] = stack.enter_context(TemporaryFile(mode="w+t", newline="",
+                                                                   encoding="utf-8"))
+        writers = {p:csv.writer(spools.get(p,stream)) for p in order}
+        size = block_shots or len(inputs)
+        for block,start in enumerate(range(0,len(inputs),size)):
+            offset = block % len(order)
+            for policy in order[offset:] + order[:offset]:
+                router = routers[policy]
+                writer = writers[policy]
+                for i in range(start,min(start+size,len(inputs))):
+                    metrics = router.run(inputs[i])
+                    actual = labels[i]
+                    writer.writerow((case.name, seed, deadline, policy, i, segments[i],
+                        *metrics, actual, int(metrics[-1] != actual), int(metrics[-2] > deadline)))
+        for spool in spools.values():
+            spool.seek(0)
+            shutil.copyfileobj(spool,stream)
+
+
 def benchmark(config_path, root):
     cfg = read_config(config_path)
     timestamp = datetime.now(timezone.utc)
@@ -139,18 +171,9 @@ def benchmark(config_path, root):
                         random.Random(derive_seed(seed, 30, deadline)).shuffle(order)
                         meta["cells"].append(dict(case=case.name, seed=seed, deadline_ns=deadline,
                             input_sha256=digest, decoders=pair.names, setup_ns=setup_ns,
-                            calibration=cal, order=order))
-                        for policy in order:
-                            router = Router(pair, policy, deadline, case.threshold, case.risk_threshold,
-                                     cal["medians"].copy(), random.Random(derive_seed(seed,40)),
-                                     cal["mean_weight"], cal["mean_weight"], cal["random_fraction"],
-                                     cal["reserve_ns"])
-                            for i, syndrome in enumerate(inputs):
-                                metrics = router.run(syndrome)
-                                actual = labels[i]
-                                writer.writerow((case.name, seed, deadline, policy, i, segments[i],
-                                    *metrics, actual, int(metrics[-1] != actual),
-                                    int(metrics[-2] > deadline)))
+                            calibration=cal, order=order, block_shots=cfg.block_shots))
+                        measure_cell(stream,case,seed,deadline,order,pair,cal,inputs,labels,
+                                     segments,cfg.block_shots)
         meta["status"] = "complete"
     except BaseException as exc:
         meta.update(status="failed", error=type(exc).__name__ + ": " + str(exc))

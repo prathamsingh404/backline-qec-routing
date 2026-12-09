@@ -69,9 +69,10 @@ def test_stats():
     assert block_interval(np.zeros(30),7) == (None,None)
 
 
-def test_pipeline_and_stored_schema(tmp_path):
+@pytest.mark.parametrize("block_shots",[None,7])
+def test_pipeline_and_stored_schema(tmp_path,block_shots):
     cfg=json.loads(SMOKE.read_text())
-    cfg.update(shots=60,warmup=10)
+    cfg.update(shots=60,warmup=10,block_shots=block_shots)
     path=tmp_path/"config.json"
     path.write_text(json.dumps(cfg))
     run=benchmark(path,tmp_path)

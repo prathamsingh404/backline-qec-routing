@@ -29,6 +29,7 @@ class Study:
     deadlines_us: tuple[float, ...]
     policies: tuple[str, ...]
     cases: tuple[Case, ...]
+    block_shots: int | None = None
 
 
 def require(ok, message):
@@ -46,10 +47,15 @@ def integer(x, minimum=1):
 
 def read_config(path):
     data = json.loads(Path(path).read_text(encoding="utf-8"))
+    if isinstance(data, dict):
+        data.setdefault("block_shots", None)
     require(isinstance(data, dict) and set(data) == {f.name for f in fields(Study)},
             "expected shots, warmup, seeds, deadlines_us, policies and cases")
     for k in ("shots", "warmup"):
         require(integer(data[k]), f"{k} must be a positive integer")
+    require(data["block_shots"] is None or
+            (integer(data["block_shots"]) and data["block_shots"] <= data["shots"]),
+            "block_shots must fit within a trial")
     for k in ("seeds", "deadlines_us", "policies", "cases"):
         require(isinstance(data[k], list) and data[k], f"{k} must be a nonempty list")
     for k in ("seeds", "deadlines_us", "policies"):
@@ -81,4 +87,4 @@ def read_config(path):
                 "model-based confidence requires Steane")
         cases.append(c)
     return Study(data["shots"], data["warmup"], tuple(data["seeds"]), tuple(data["deadlines_us"]),
-                 tuple(data["policies"]), tuple(cases))
+                 tuple(data["policies"]), tuple(cases), data["block_shots"])
