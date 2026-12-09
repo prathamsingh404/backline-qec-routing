@@ -1,4 +1,5 @@
 # Preserve bytes used to compute the recorded configuration hashes.
-results/**/config.json -text
+results/**/config.json -text whitespace=cr-at-eol
+results/**/figures/*.svg -diff linguist-generated=true
 *.gz binary
 *.png binary

@@ -75,3 +75,22 @@ Problems corrected: validate configuration digest and complete expected group id
 Remaining blockers: Linux runtime and hardware placements.
 Original specification alignment: no portable measurement is labeled a Backline timing.
 Next implementation tasks: collect held-out tail measurements and finish evidence-linked report.
+
+Checkpoint: Counterbalanced sensitivity, independent replay and clean-checkout reproduction
+Date: 2026-12-09
+Current phase: 8–9, final local review
+Current commit: 434b15b (archived evidence and report)
+
+Completed requirements: six CPU studies, 18 measured figures in PNG/SVG, manuscript and upstream proposal, independent raw-record verification, installation and smoke reproduction.
+Files created or modified: results, scripts/verify_results.py, scripts/report_tables.py, README.md, docs/manuscript.md, docs/reproduction.md, docs/architecture.md, LIMITATIONS.md and REQUIREMENTS_MATRIX.md.
+Tests executed: uv sync from lock, all 18 pytest cases in the workspace and a fresh local clone, smoke benchmark/analyze/plot, native C++ responder checks, full archived replay and reanalysis of the 100,000-shot interleaved run from the clone.
+Observed results: all 3,210,000 policy-shot records passed input checksum, fresh decoder prediction, label, latency-sum, deadline and aggregate checks. The separate smoke run added 3,600 verified records. At 15 microseconds, counterbalanced timely success was 41.011% ordinary, 27.494% online deadline and 6.257% correlated matching.
+Research sources consulted: source inventory, pinned Stim/PyMatching API, direct Catalyst responder and the six archived measurement manifests.
+Assumptions introduced: a follow-up rotates six policies through blocks of 128 after a long-block timing anomaly. All benchmark streams remained single-shot and serial. Apache-2.0 selected for the independent project.
+Assumptions verified: the two larger runs have identical input hashes. The timing advantage of the fixed policy that always chose ordinary matching disappeared under rotation.
+Unverified assumptions: generalization to other host loads, native dispatch, nonzero transport cost and a live feedback loop.
+Problems identified: whole-policy timing blocks can yield an apparent improvement even when two policies make identical decoder choices.
+Problems corrected: retained that counterexample, implemented counterbalanced replay, checked both run archives and separated the follow-up from prespecified results.
+Remaining blockers: Linux Backline demo/QNode execution, PyMatching coprocessor integration and heterogeneous hardware measurements.
+Original specification alignment: portable scientific claims are scoped to actual measurements; blocked integration criteria are explicitly marked.
+Next implementation tasks: Linux verification of the prepared known-answer check when a supported environment becomes available.
