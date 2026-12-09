@@ -116,3 +116,7 @@ Remaining scope: the CPU acceptance items are complete. Heterogeneous hardware, 
 ### Source-review checkpoint 1
 
 Inspected the acquisition code, source audit, original reports, current installation instructions and tagged callback headers. Prespecified held-out sessions and implemented refresh and weight-conditioned p75 estimators. Re-read the specification and inspected the original stage timings (1.30, 1.24, 20.79 and 0.57 microseconds for feature, decision, decode and update). All 19 portable tests passed, including forced exploration and fixed quantile tests.
+
+### Source-review checkpoint 2
+
+Built the beta-2 backend from pinned upstream transport sources, compiled the session-context adapter against TransportABI.h, and ran all 20 checks of the independent Steane test via CTest. Inspected the three new pinned Linux runs and replayed 288,000 policy observations per process. Re-read the acceptance criteria and reran the portable tests. Variable-frame runtime tests and matched path timing follow.

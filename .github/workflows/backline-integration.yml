@@ -1,0 +1,49 @@
+name: Backline CPU integration
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  transport:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      OMP_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+      JAX_PLATFORMS: cpu
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --python 3.11 --frozen --extra test
+      - name: Build pinned matching and Catalyst CPU runtime
+        run: |
+          bash scripts/build_matching.sh "$RUNNER_TEMP/matching"
+          git init -q "$RUNNER_TEMP/catalyst"
+          git -C "$RUNNER_TEMP/catalyst" fetch -q --depth 1 https://github.com/PennyLaneAI/catalyst.git 60832953cd728876053e27671561e5d2ef493f41
+          git -C "$RUNNER_TEMP/catalyst" checkout -q --detach FETCH_HEAD
+          cmake -S native/review -B "$RUNNER_TEMP/build" -G Ninja -DCMAKE_BUILD_TYPE=Release -DCATALYST_SOURCE="$RUNNER_TEMP/catalyst" -DMATCHING_BUILD="$RUNNER_TEMP/matching"
+          cmake --build "$RUNNER_TEMP/build" -j 2
+          ctest --test-dir "$RUNNER_TEMP/build" --output-on-failure
+          g++ -std=c++20 native/tests/check_matching.cpp -L"$RUNNER_TEMP/matching" -lqec_matching -pthread -Wl,-rpath,"$RUNNER_TEMP/matching" -o "$RUNNER_TEMP/legacy-check"
+          "$RUNNER_TEMP/legacy-check"
+      - name: Check beta-2 BL16 and BLV predictions through real CPU sessions
+        run: |
+          lib="$RUNNER_TEMP/build/lib"
+          uv run --frozen python scripts/review_runtime.py --mode current --runtime "$lib" --adapter "$lib/libmatching_b2.so" --timers "$lib/libreview_timers.so" --shots 128 --out "$RUNNER_TEMP/current"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check pinned beta-1 compiled QNode and persistent matching session
+        run: |
+          python -m venv "$RUNNER_TEMP/legacy"
+          source "$RUNNER_TEMP/legacy/bin/activate"
+          pip install -r results/backline-evidence/linux-packages.txt \
+            -f https://github.com/PennyLaneAI/pennylane/releases/expanded_assets/v0.46.0b1 \
+            -f https://github.com/PennyLaneAI/pennylane-lightning/releases/expanded_assets/v0.46.0b1 \
+            -f https://github.com/PennyLaneAI/catalyst/releases/expanded_assets/v0.16.0b1
+          export PYTHONPATH="$PWD/src" CATALYST_ROOT="$RUNNER_TEMP/catalyst-root"
+          lib=$(python -c 'import catalyst,pathlib; print(pathlib.Path(catalyst.__file__).parent/"lib")')
+          mkdir -p "$CATALYST_ROOT/runtime/build"
+          ln -s "$lib" "$CATALYST_ROOT/runtime/build/lib"
+          python scripts/verify_backline.py --library "$lib/libsteane_coprocessor_cpu.so"
+          python scripts/review_runtime.py --mode legacy --runtime "$lib" --adapter "$RUNNER_TEMP/matching/libqec_matching.so" --timers "$RUNNER_TEMP/build/lib/libreview_timers.so" --shots 32 --out "$RUNNER_TEMP/legacy-trial"
