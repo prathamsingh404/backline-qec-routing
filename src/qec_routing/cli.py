@@ -17,6 +17,9 @@ def main(argv=None):
         op.add_argument("--config", type=Path, required=True)
         if action == "benchmark":
             op.add_argument("--out", type=Path, default=Path("runs"))
+            op.add_argument("--backend", choices=("portable_cpu","native_matching","backline_cpu"),
+                            default="portable_cpu")
+            op.add_argument("--library", type=Path)
     for action in ("analyze","plot"):
         sub.add_parser(action).add_argument("--run-dir",type=Path,required=True)
     args = parser.parse_args(argv)
@@ -27,7 +30,7 @@ def main(argv=None):
             config = read_config(args.config)
             print(f"Valid configuration with {len(config.cases)} case(s)")
         elif args.action == "benchmark":
-            print(benchmark(args.config,args.out))
+            print(benchmark(args.config,args.out,args.backend,args.library))
         elif args.action == "analyze":
             print(f"Wrote {len(analyze(args.run_dir))} summary rows to {args.run_dir}")
         else:

@@ -1,0 +1,12 @@
+{
+  "shots": 1024,
+  "warmup": 32,
+  "seeds": [101, 211, 307],
+  "block_shots": 32,
+  "deadlines_us": [1000, 3000],
+  "policies": ["static_fast", "static_strong", "deadline"],
+  "cases": [
+    {"name":"z3-transport","code":"surface","distance":3,"rounds":3,
+     "basis":"z","prior":0.008,"noise":[0.008],"threshold":3}
+  ]
+}

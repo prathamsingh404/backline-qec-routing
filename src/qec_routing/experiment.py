@@ -37,13 +37,19 @@ def command(args, cwd=None):
 
 def environment():
     packages = {}
-    for lib in ("numpy", "scipy", "stim", "pymatching", "matplotlib", "pennylane-catalyst"):
+    for lib in ("numpy", "scipy", "stim", "pymatching", "matplotlib", "pennylane-catalyst",
+                "pennylane", "pennylane-lightning", "jax", "jaxlib"):
         try:
             packages[lib] = metadata.version(lib)
         except metadata.PackageNotFoundError:
             packages[lib] = None
     gpu = command(["nvidia-smi", "--query-gpu=name,driver_version,memory.total", "--format=csv,noheader"])
     cpu = platform.processor()
+    if platform.system() == "Linux" and Path("/proc/cpuinfo").exists():
+        for line in Path("/proc/cpuinfo").read_text().splitlines():
+            if line.startswith("model name"):
+                cpu = line.partition(":")[2].strip()
+                break
     if os.name == "nt":
         import winreg
         with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE,
@@ -131,8 +137,12 @@ def measure_cell(stream, case, seed, deadline, order, pair, cal, inputs, labels,
             shutil.copyfileobj(spool,stream)
 
 
-def benchmark(config_path, root):
+def benchmark(config_path, root, backend="portable_cpu", library=None):
     cfg = read_config(config_path)
+    if backend not in ("portable_cpu", "native_matching", "backline_cpu"):
+        raise ValueError("unknown backend")
+    if (library is None) != (backend == "portable_cpu"):
+        raise ValueError("supply a responder library for native_matching and backline_cpu")
     timestamp = datetime.now(timezone.utc)
     run = Path(root) / (timestamp.strftime("%Y%m%dT%H%M%SZ-") + uuid4().hex[:8])
     run.mkdir(parents=True)
@@ -151,6 +161,10 @@ def benchmark(config_path, root):
         start = now()
         intervals.append(now()-start)
     meta["timer_pair_median_ns"] = float(np.median(intervals))
+    meta["environment"]["backend"] = backend
+    if library is not None:
+        meta["responder_sha256"] = hashlib.sha256(library.read_bytes()).hexdigest()
+        meta["execution_backline_revision"] = "7d9f3660f3a647e513974629209e633eeacad2a7"
     save_json(run/"metadata.json", meta)
     try:
         with gzip.open(run/"shots.csv.gz", "wt", encoding="utf-8", newline="", compresslevel=3) as stream:
@@ -158,23 +172,29 @@ def benchmark(config_path, root):
             writer.writerow(HEADER)
             for case in cfg.cases:
                 for seed in cfg.seeds:
-                    start = now()
-                    pair = prepare(case)
-                    setup_ns = now()-start
-                    cal = calibration(case, pair, cfg.warmup, seed)
-                    inputs, labels, segments = generate(case, cfg.shots, seed)
-                    digest = hashlib.sha256(np.asarray(inputs, dtype=np.uint8).tobytes()
-                                            + bytes(labels)).hexdigest()
-                    for budget in cfg.deadlines_us:
-                        deadline = round(budget*1000)
-                        order = list(cfg.policies)
-                        random.Random(derive_seed(seed, 30, deadline)).shuffle(order)
-                        meta["cells"].append(dict(case=case.name, seed=seed, deadline_ns=deadline,
-                            input_sha256=digest, decoders=pair.names, setup_ns=setup_ns,
-                            calibration=cal, order=order, block_shots=cfg.block_shots))
-                        measure_cell(stream,case,seed,deadline,order,pair,cal,inputs,labels,
-                                     segments,cfg.block_shots)
+                    with ExitStack() as trial:
+                        start = now()
+                        if library is None:
+                            pair = prepare(case)
+                        else:
+                            from .backline_cpu import prepare_matching
+                            pair = trial.enter_context(prepare_matching(case, library, backend))
+                        setup_ns = now()-start
+                        cal = calibration(case, pair, cfg.warmup, seed)
+                        inputs, labels, segments = generate(case, cfg.shots, seed)
+                        digest = hashlib.sha256(np.asarray(inputs, dtype=np.uint8).tobytes()
+                                                + bytes(labels)).hexdigest()
+                        for budget in cfg.deadlines_us:
+                            deadline = round(budget*1000)
+                            order = list(cfg.policies)
+                            random.Random(derive_seed(seed, 30, deadline)).shuffle(order)
+                            meta["cells"].append(dict(case=case.name, seed=seed, deadline_ns=deadline,
+                                input_sha256=digest, decoders=pair.names, setup_ns=setup_ns,
+                                calibration=cal, order=order, block_shots=cfg.block_shots))
+                            measure_cell(stream,case,seed,deadline,order,pair,cal,inputs,labels,
+                                         segments,cfg.block_shots)
         meta["status"] = "complete"
+        meta["environment"]["backline_verified"] = backend == "backline_cpu"
     except BaseException as exc:
         meta.update(status="failed", error=type(exc).__name__ + ": " + str(exc))
         raise
