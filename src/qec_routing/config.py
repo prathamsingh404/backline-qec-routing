@@ -63,6 +63,8 @@ def read_config(path):
     require(all(integer(s, 0) and s < 2**32 for s in data["seeds"]), "invalid seed")
     require(all(type(d) in (int,float) and math.isfinite(d) and d >= .001
                 for d in data["deadlines_us"]), "deadline must be finite and at least 1 ns")
+    require(len({round(d*1000) for d in data["deadlines_us"]}) == len(data["deadlines_us"]),
+            "deadlines must be distinct at nanosecond resolution")
     require(set(data["policies"]) <= set(POLICIES), "unknown policy")
     cases = []
     for raw in data["cases"]:

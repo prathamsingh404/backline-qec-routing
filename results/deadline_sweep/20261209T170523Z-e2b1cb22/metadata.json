@@ -1,0 +1,340 @@
+{
+  "schema": 1,
+  "run_id": "20261209T170523Z-e2b1cb22",
+  "timestamp": "2026-12-09T17:05:23.836325+00:00",
+  "config_sha256": "82a70050b8eaf3f788da82d6d26a560b06531b84ba04e2d8d7ba6e752b2225d3",
+  "git": "be9d6f52dbb90aea24b20ef873aff12e16a7850d",
+  "git_status": "",
+  "environment": {
+    "python": "3.11.16",
+    "os": "Windows-10-10.0.29716-SP0",
+    "cpu": "AMD Ryzen 7 260 w/ Radeon 780M",
+    "logical_cpus": 16,
+    "nvidia_gpu": "NVIDIA GeForce RTX 5050 Laptop GPU, 621.40, 8151 MiB",
+    "versions": {
+      "numpy": "2.4.6",
+      "scipy": "1.17.1",
+      "stim": "1.16.0",
+      "pymatching": "2.4.0",
+      "matplotlib": "3.11.2",
+      "pennylane-catalyst": null
+    },
+    "backend": "portable_cpu",
+    "backline_verified": false,
+    "catalyst_importable": false,
+    "thread_env": {
+      "OMP_NUM_THREADS": null,
+      "OPENBLAS_NUM_THREADS": null,
+      "MKL_NUM_THREADS": null
+    }
+  },
+  "clock": {
+    "implementation": "QueryPerformanceCounter()",
+    "monotonic": true,
+    "adjustable": false,
+    "resolution": 1e-07
+  },
+  "study_backline_revision": "7cf53dffd52a6ba8d7a8720e661daa1e7b711faa",
+  "batch_size": 1,
+  "status": "complete",
+  "cells": [
+    {
+      "case": "z5",
+      "seed": 101,
+      "deadline_ns": 6000,
+      "input_sha256": "89e3a4ca5b2d732727fb08fd638f3ee114dcb25e1bd063d5c1c7617d89736954",
+      "decoders": [
+        "mwpm",
+        "correlated_mwpm"
+      ],
+      "setup_ns": 29149500,
+      "calibration": {
+        "medians": [
+          16100.0,
+          28000.0
+        ],
+        "reserve_ns": 1500.0,
+        "first_calls": [
+          769100,
+          2642600
+        ],
+        "mean_weight": 12.48046875,
+        "random_fraction": 0.73046875
+      },
+      "order": [
+        "deadline",
+        "fast_then_strong",
+        "deadline_fixed",
+        "static_fast",
+        "random",
+        "static_strong",
+        "syndrome"
+      ]
+    },
+    {
+      "case": "z5",
+      "seed": 101,
+      "deadline_ns": 15000,
+      "input_sha256": "89e3a4ca5b2d732727fb08fd638f3ee114dcb25e1bd063d5c1c7617d89736954",
+      "decoders": [
+        "mwpm",
+        "correlated_mwpm"
+      ],
+      "setup_ns": 29149500,
+      "calibration": {
+        "medians": [
+          16100.0,
+          28000.0
+        ],
+        "reserve_ns": 1500.0,
+        "first_calls": [
+          769100,
+          2642600
+        ],
+        "mean_weight": 12.48046875,
+        "random_fraction": 0.73046875
+      },
+      "order": [
+        "syndrome",
+        "random",
+        "deadline_fixed",
+        "static_fast",
+        "fast_then_strong",
+        "static_strong",
+        "deadline"
+      ]
+    },
+    {
+      "case": "z5",
+      "seed": 101,
+      "deadline_ns": 40000,
+      "input_sha256": "89e3a4ca5b2d732727fb08fd638f3ee114dcb25e1bd063d5c1c7617d89736954",
+      "decoders": [
+        "mwpm",
+        "correlated_mwpm"
+      ],
+      "setup_ns": 29149500,
+      "calibration": {
+        "medians": [
+          16100.0,
+          28000.0
+        ],
+        "reserve_ns": 1500.0,
+        "first_calls": [
+          769100,
+          2642600
+        ],
+        "mean_weight": 12.48046875,
+        "random_fraction": 0.73046875
+      },
+      "order": [
+        "syndrome",
+        "static_fast",
+        "deadline_fixed",
+        "fast_then_strong",
+        "static_strong",
+        "deadline",
+        "random"
+      ]
+    },
+    {
+      "case": "z5",
+      "seed": 211,
+      "deadline_ns": 6000,
+      "input_sha256": "493cf5c05cf38a37b981f8f2fbab99e647f14e80d092924d6fe436f9fe70c486",
+      "decoders": [
+        "mwpm",
+        "correlated_mwpm"
+      ],
+      "setup_ns": 22251200,
+      "calibration": {
+        "medians": [
+          13050.0,
+          23000.0
+        ],
+        "reserve_ns": 800.0,
+        "first_calls": [
+          508700,
+          2185900
+        ],
+        "mean_weight": 12.05859375,
+        "random_fraction": 0.7109375
+      },
+      "order": [
+        "static_fast",
+        "random",
+        "syndrome",
+        "deadline_fixed",
+        "static_strong",
+        "fast_then_strong",
+        "deadline"
+      ]
+    },
+    {
+      "case": "z5",
+      "seed": 211,
+      "deadline_ns": 15000,
+      "input_sha256": "493cf5c05cf38a37b981f8f2fbab99e647f14e80d092924d6fe436f9fe70c486",
+      "decoders": [
+        "mwpm",
+        "correlated_mwpm"
+      ],
+      "setup_ns": 22251200,
+      "calibration": {
+        "medians": [
+          13050.0,
+          23000.0
+        ],
+        "reserve_ns": 800.0,
+        "first_calls": [
+          508700,
+          2185900
+        ],
+        "mean_weight": 12.05859375,
+        "random_fraction": 0.7109375
+      },
+      "order": [
+        "deadline_fixed",
+        "static_fast",
+        "random",
+        "fast_then_strong",
+        "deadline",
+        "static_strong",
+        "syndrome"
+      ]
+    },
+    {
+      "case": "z5",
+      "seed": 211,
+      "deadline_ns": 40000,
+      "input_sha256": "493cf5c05cf38a37b981f8f2fbab99e647f14e80d092924d6fe436f9fe70c486",
+      "decoders": [
+        "mwpm",
+        "correlated_mwpm"
+      ],
+      "setup_ns": 22251200,
+      "calibration": {
+        "medians": [
+          13050.0,
+          23000.0
+        ],
+        "reserve_ns": 800.0,
+        "first_calls": [
+          508700,
+          2185900
+        ],
+        "mean_weight": 12.05859375,
+        "random_fraction": 0.7109375
+      },
+      "order": [
+        "syndrome",
+        "static_fast",
+        "static_strong",
+        "deadline",
+        "fast_then_strong",
+        "deadline_fixed",
+        "random"
+      ]
+    },
+    {
+      "case": "z5",
+      "seed": 307,
+      "deadline_ns": 6000,
+      "input_sha256": "3546d93a4bd6fedaad02c8603cc6c0b98636e381b362cb8636bf4ed53039ee12",
+      "decoders": [
+        "mwpm",
+        "correlated_mwpm"
+      ],
+      "setup_ns": 20990900,
+      "calibration": {
+        "medians": [
+          14650.0,
+          25950.0
+        ],
+        "reserve_ns": 900.0,
+        "first_calls": [
+          489000,
+          2079700
+        ],
+        "mean_weight": 12.859375,
+        "random_fraction": 0.78515625
+      },
+      "order": [
+        "fast_then_strong",
+        "syndrome",
+        "static_fast",
+        "static_strong",
+        "deadline",
+        "deadline_fixed",
+        "random"
+      ]
+    },
+    {
+      "case": "z5",
+      "seed": 307,
+      "deadline_ns": 15000,
+      "input_sha256": "3546d93a4bd6fedaad02c8603cc6c0b98636e381b362cb8636bf4ed53039ee12",
+      "decoders": [
+        "mwpm",
+        "correlated_mwpm"
+      ],
+      "setup_ns": 20990900,
+      "calibration": {
+        "medians": [
+          14650.0,
+          25950.0
+        ],
+        "reserve_ns": 900.0,
+        "first_calls": [
+          489000,
+          2079700
+        ],
+        "mean_weight": 12.859375,
+        "random_fraction": 0.78515625
+      },
+      "order": [
+        "fast_then_strong",
+        "deadline_fixed",
+        "deadline",
+        "syndrome",
+        "static_fast",
+        "static_strong",
+        "random"
+      ]
+    },
+    {
+      "case": "z5",
+      "seed": 307,
+      "deadline_ns": 40000,
+      "input_sha256": "3546d93a4bd6fedaad02c8603cc6c0b98636e381b362cb8636bf4ed53039ee12",
+      "decoders": [
+        "mwpm",
+        "correlated_mwpm"
+      ],
+      "setup_ns": 20990900,
+      "calibration": {
+        "medians": [
+          14650.0,
+          25950.0
+        ],
+        "reserve_ns": 900.0,
+        "first_calls": [
+          489000,
+          2079700
+        ],
+        "mean_weight": 12.859375,
+        "random_fraction": 0.78515625
+      },
+      "order": [
+        "random",
+        "static_fast",
+        "fast_then_strong",
+        "deadline",
+        "static_strong",
+        "deadline_fixed",
+        "syndrome"
+      ]
+    }
+  ],
+  "timer_pair_median_ns": 100.0
+}

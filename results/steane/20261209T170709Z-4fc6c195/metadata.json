@@ -1,0 +1,247 @@
+{
+  "schema": 1,
+  "run_id": "20261209T170709Z-4fc6c195",
+  "timestamp": "2026-12-09T17:07:09.925739+00:00",
+  "config_sha256": "e802f4ce63d4ff79f1d4650664003698aa735df3f02c4c0008171555d081d0eb",
+  "git": "be9d6f52dbb90aea24b20ef873aff12e16a7850d",
+  "git_status": "",
+  "environment": {
+    "python": "3.11.16",
+    "os": "Windows-10-10.0.29716-SP0",
+    "cpu": "AMD Ryzen 7 260 w/ Radeon 780M",
+    "logical_cpus": 16,
+    "nvidia_gpu": "NVIDIA GeForce RTX 5050 Laptop GPU, 621.40, 8151 MiB",
+    "versions": {
+      "numpy": "2.4.6",
+      "scipy": "1.17.1",
+      "stim": "1.16.0",
+      "pymatching": "2.4.0",
+      "matplotlib": "3.11.2",
+      "pennylane-catalyst": null
+    },
+    "backend": "portable_cpu",
+    "backline_verified": false,
+    "catalyst_importable": false,
+    "thread_env": {
+      "OMP_NUM_THREADS": null,
+      "OPENBLAS_NUM_THREADS": null,
+      "MKL_NUM_THREADS": null
+    }
+  },
+  "clock": {
+    "implementation": "QueryPerformanceCounter()",
+    "monotonic": true,
+    "adjustable": false,
+    "resolution": 1e-07
+  },
+  "study_backline_revision": "7cf53dffd52a6ba8d7a8720e661daa1e7b711faa",
+  "batch_size": 1,
+  "status": "complete",
+  "cells": [
+    {
+      "case": "steane-biased",
+      "seed": 101,
+      "deadline_ns": 1500,
+      "input_sha256": "9ff6c7a5b6cef2fa80801f794007145617a20a107b9a48056ab4ad0d9d269b47",
+      "decoders": [
+        "css_lut",
+        "joint_map_lut"
+      ],
+      "setup_ns": 4405000,
+      "calibration": {
+        "medians": [
+          300.0,
+          300.0
+        ],
+        "reserve_ns": 1200.0,
+        "first_calls": [
+          2600,
+          700
+        ],
+        "mean_weight": 1.33984375,
+        "random_fraction": 0.421875
+      },
+      "order": [
+        "static_fast",
+        "confidence",
+        "syndrome",
+        "deadline_fixed",
+        "fast_then_strong",
+        "static_strong",
+        "deadline",
+        "random"
+      ]
+    },
+    {
+      "case": "steane-biased",
+      "seed": 101,
+      "deadline_ns": 5000,
+      "input_sha256": "9ff6c7a5b6cef2fa80801f794007145617a20a107b9a48056ab4ad0d9d269b47",
+      "decoders": [
+        "css_lut",
+        "joint_map_lut"
+      ],
+      "setup_ns": 4405000,
+      "calibration": {
+        "medians": [
+          300.0,
+          300.0
+        ],
+        "reserve_ns": 1200.0,
+        "first_calls": [
+          2600,
+          700
+        ],
+        "mean_weight": 1.33984375,
+        "random_fraction": 0.421875
+      },
+      "order": [
+        "static_fast",
+        "deadline",
+        "deadline_fixed",
+        "fast_then_strong",
+        "syndrome",
+        "random",
+        "static_strong",
+        "confidence"
+      ]
+    },
+    {
+      "case": "steane-biased",
+      "seed": 211,
+      "deadline_ns": 1500,
+      "input_sha256": "8ed4615049fd18ab64d5ddf62c3fd51f7d64348ce1d5e5461b3f88c4cdd857e9",
+      "decoders": [
+        "css_lut",
+        "joint_map_lut"
+      ],
+      "setup_ns": 2234500,
+      "calibration": {
+        "medians": [
+          200.0,
+          200.0
+        ],
+        "reserve_ns": 700.0,
+        "first_calls": [
+          600,
+          400
+        ],
+        "mean_weight": 1.484375,
+        "random_fraction": 0.40234375
+      },
+      "order": [
+        "random",
+        "deadline",
+        "static_strong",
+        "confidence",
+        "fast_then_strong",
+        "deadline_fixed",
+        "syndrome",
+        "static_fast"
+      ]
+    },
+    {
+      "case": "steane-biased",
+      "seed": 211,
+      "deadline_ns": 5000,
+      "input_sha256": "8ed4615049fd18ab64d5ddf62c3fd51f7d64348ce1d5e5461b3f88c4cdd857e9",
+      "decoders": [
+        "css_lut",
+        "joint_map_lut"
+      ],
+      "setup_ns": 2234500,
+      "calibration": {
+        "medians": [
+          200.0,
+          200.0
+        ],
+        "reserve_ns": 700.0,
+        "first_calls": [
+          600,
+          400
+        ],
+        "mean_weight": 1.484375,
+        "random_fraction": 0.40234375
+      },
+      "order": [
+        "static_strong",
+        "random",
+        "deadline_fixed",
+        "syndrome",
+        "deadline",
+        "static_fast",
+        "confidence",
+        "fast_then_strong"
+      ]
+    },
+    {
+      "case": "steane-biased",
+      "seed": 307,
+      "deadline_ns": 1500,
+      "input_sha256": "4a094a7cd0dc54542d195b2cb701851bddbe5fff1b8fe8c542d7a4142cc76572",
+      "decoders": [
+        "css_lut",
+        "joint_map_lut"
+      ],
+      "setup_ns": 2200800,
+      "calibration": {
+        "medians": [
+          200.0,
+          200.0
+        ],
+        "reserve_ns": 800.0,
+        "first_calls": [
+          1100,
+          400
+        ],
+        "mean_weight": 1.4375,
+        "random_fraction": 0.41015625
+      },
+      "order": [
+        "confidence",
+        "static_strong",
+        "deadline_fixed",
+        "random",
+        "syndrome",
+        "static_fast",
+        "deadline",
+        "fast_then_strong"
+      ]
+    },
+    {
+      "case": "steane-biased",
+      "seed": 307,
+      "deadline_ns": 5000,
+      "input_sha256": "4a094a7cd0dc54542d195b2cb701851bddbe5fff1b8fe8c542d7a4142cc76572",
+      "decoders": [
+        "css_lut",
+        "joint_map_lut"
+      ],
+      "setup_ns": 2200800,
+      "calibration": {
+        "medians": [
+          200.0,
+          200.0
+        ],
+        "reserve_ns": 800.0,
+        "first_calls": [
+          1100,
+          400
+        ],
+        "mean_weight": 1.4375,
+        "random_fraction": 0.41015625
+      },
+      "order": [
+        "deadline",
+        "random",
+        "confidence",
+        "static_strong",
+        "static_fast",
+        "deadline_fixed",
+        "fast_then_strong",
+        "syndrome"
+      ]
+    }
+  ],
+  "timer_pair_median_ns": 100.0
+}

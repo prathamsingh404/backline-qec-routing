@@ -19,7 +19,8 @@ SMOKE = Path(__file__).resolve().parents[1] / "configs/experiments/smoke.json"
 
 
 @pytest.mark.parametrize("key,value", [("warmup",0),("policies",["oracle"]),
-    ("deadlines_us",[float("nan")]),("seeds",[1,1]),("shots",False),("policies",["confidence"])])
+    ("deadlines_us",[float("nan")]),("deadlines_us",[1.0001,1.0002]),
+    ("seeds",[1,1]),("shots",False),("policies",["confidence"])])
 def test_bad_configs(tmp_path,key,value):
     data=json.loads(SMOKE.read_text())
     data[key]=value

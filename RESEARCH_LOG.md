@@ -1,3 +1,5 @@
 # Research log
 
 2026-12-09. Reviewed the official source snapshots, technical paper, published timing traces' descriptions, recent PRs and prior decoder-switching work. See [source inventory](docs/research/source_inventory.md), [architecture](docs/research/backline_architecture.md), [benchmark matrix](docs/research/benchmark_coverage_matrix.md), [related work](docs/research/related_work.md), [gap](docs/research/gap_analysis.md) and [environment attempt](docs/research/backline_reproduction.md).
+
+The implementation used PyMatching 2.4.0, including correlated matching in both graph construction and decoding. The installed Windows wheel exposes a Python extension, without headers for a Backline responder. The distribution and pinned source are linked in the upstream proposal. The native Steane test used Catalyst 60832953 directly. A separate Stim encoded-state simulation verified the portable parity ordering. The long-block counterexample and the 128-shot rotation are documented with both measurements in docs/manuscript.md.

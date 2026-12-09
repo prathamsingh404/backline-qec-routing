@@ -92,6 +92,24 @@ def plot(run):
                  for i,p in enumerate(cfg.policies)]
         fig.legend(handles=handles,loc="outside lower center",ncols=min(4,len(handles)),frameon=False)
         save(fig,out,f"case-{index+1}")
+        if "deadline_no_weight" in cfg.policies:
+            fig,axes=plt.subplots(1,2,figsize=(10,3.8),layout="constrained")
+            for j,policy in enumerate(cfg.policies):
+                at=[r for r in chosen if r["policy"]==policy]
+                qs=[r for r in quantiles if r["case"]==case.name and r["policy"]==policy
+                    and int(r["deadline_ns"])==middle]
+                levels=sorted({float(r["q"]) for r in qs})
+                latency=[mean([r for r in qs if float(r["q"])==q],"us") for q in levels]
+                axes[0].plot(latency,levels,color=COLORS[policy],marker=".",ms=3)
+                axes[1].barh(j,mean(at,"timely"),color=COLORS[policy])
+            axes[0].axvline(middle/1000,ls=":",color=".35")
+            axes[0].set(xlabel="Classical service latency (µs)",ylabel="Cumulative fraction",
+                        xscale="log",ylim=(0,1.02))
+            axes[1].set(xlabel="Timely logical success",yticks=range(len(cfg.policies)),
+                        yticklabels=cfg.policies)
+            axes[1].invert_yaxis()
+            fig.suptitle(f"{case.name}  •  decoder and policy ablations at {middle/1000:g} µs")
+            save(fig,out,f"ablation-{index+1}")
         if len(case.noise)>1:
             fig,axes=plt.subplots(1,3,figsize=(11,3.5),layout="constrained")
             for policy in cfg.policies:
