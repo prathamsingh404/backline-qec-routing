@@ -1,0 +1,56 @@
+{
+  "mode": "current",
+  "seed": 1487,
+  "shots": 512,
+  "environment": {
+    "python": "3.12.3",
+    "os": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "cpu": "AMD Ryzen 7 260 w/ Radeon 780M",
+    "logical_cpus": 16,
+    "affinity": [
+      2,
+      4
+    ],
+    "nvidia_gpu": "NVIDIA GeForce RTX 5050 Laptop GPU, 621.40, 8151 MiB",
+    "versions": {
+      "numpy": "2.5.5",
+      "scipy": "1.18.1",
+      "stim": "1.16.0",
+      "pymatching": "2.4.0",
+      "matplotlib": "3.11.2",
+      "pennylane-catalyst": "0.16.0b1",
+      "pennylane": "0.46.0b1",
+      "pennylane-lightning": "0.46.0b1",
+      "jax": "0.7.1",
+      "jaxlib": "0.7.1"
+    },
+    "backend": "portable_cpu",
+    "backline_verified": false,
+    "catalyst_importable": true,
+    "thread_env": {
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1"
+    }
+  },
+  "git": "a4017641f484eb7754f349bb9364f30ce98ad300",
+  "status": "complete",
+  "adapter_sha256": "57b9a406e24cf58e1ef50b56586768159ad47d2fd02e4b86968eaef5c5e5e7ca",
+  "cells": {
+    "3": {
+      "input_sha256": "239ab518f87e3fe939bcefedb6317fb9794025d71b45bcfcdffb54713cbcfe35",
+      "packed_bytes": 3,
+      "detectors": 24
+    },
+    "5": {
+      "input_sha256": "f2e5e3909c7b9ac2c3d1bd0cda0e2c4ca37668989b300d4c6f6b55d1a7be08fa",
+      "packed_bytes": 15,
+      "detectors": 120
+    },
+    "7": {
+      "input_sha256": "7364d46401061e99f51d4cdf53dce292ef93944cd364f483c4d58cbcbd1093be",
+      "packed_bytes": 42,
+      "detectors": 336
+    }
+  }
+}

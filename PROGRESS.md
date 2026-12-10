@@ -120,3 +120,7 @@ Inspected the acquisition code, source audit, original reports, current installa
 ### Source-review checkpoint 2
 
 Built the beta-2 backend from pinned upstream transport sources, compiled the session-context adapter against TransportABI.h, and ran all 20 checks of the independent Steane test via CTest. Inspected the three new pinned Linux runs and replayed 288,000 policy observations per process. Re-read the acceptance criteria and reran the portable tests. Variable-frame runtime tests and matched path timing follow.
+
+### Source-review checkpoint 3
+
+Three native routing processes and six ABI timing processes finished. Matched-input verification checked roles, predictions, labels and input hashes across paths. Rebuilt the same adapter and actual transports against Catalyst development revision 1491c61b and checked all three distances. Both native contract tests passed on the tagged and development sources. Verified the legacy native regression, all 19 portable tests and the hosted opt-in integration workflow. Re-read the specification and checked all six paired cells per budget. Ordinary matching led every point comparison; two native intervals at 15 microseconds included zero. Archived the follow-up separately and rendered the one-page technical note.

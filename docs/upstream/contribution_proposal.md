@@ -7,3 +7,5 @@ The compiled QNode check now passes on all eight Steane syndromes using the beta
 The measured native matching adapter pins PyMatching v2.4.0, prepares ordinary and correlated graphs, validates the frame and returns a prediction with its decoder ID. All 18,432 QNode observations matched independent reference replay. The adapter targets the beta-1 fixed frame. Upstream adoption would require adapting the callback to the target revision and testing those semantics there. [Implementation and measurements](../backline_cpu.md)
 
 The scoped test and replayable policy comparison can be reviewed independently of any core API change. The local results support contributing a known-answer example and paired benchmark. They provide little basis for changing core scheduling on the tested distance-3 workload.
+
+The follow-up built and checked the separate six-argument adapter on the tagged and development Catalyst runtime. See the [measured results and standalone upstream test command](../review-validation.md).

@@ -7,6 +7,12 @@
 extern "C" std::size_t steane_coprocessor(const void*, std::size_t, std::uint32_t,
                                          void*, std::size_t, void*);
 
+#ifdef QEC_CHECK_CATALYST_ABI
+#include "TransportABI.h"
+#include <type_traits>
+static_assert(std::is_same_v<decltype(&steane_coprocessor), CatalystCoprocessorFn>);
+#endif
+
 int main() {
     // Each column gives the three checks flipped by an X or Z on that wire.
     constexpr std::array<unsigned, 7> columns = {4, 6, 7, 5, 2, 3, 1};

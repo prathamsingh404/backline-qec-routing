@@ -2,7 +2,9 @@
 
 **A reproducible CPU study of deadline-aware decoder selection for quantum error correction.** The repository compares fixed and adaptive decoding policies on identical simulated syndromes. It measures whether each policy returns a correct logical prediction before the deadline, including the time it spends choosing a decoder.
 
-In the main distance-5 surface-code comparison at a **15 µs classical service deadline**, ordinary PyMatching succeeded on time on **41.011%** of shots, deadline-aware routing on **27.494%**, and correlated PyMatching on **6.257%**. Correlated matching had the lowest logical error rate. The project also runs both matching modes through a compiled **PennyLane Backline CPU** placement. The archive contains **4,465,296 policy observations across 11 runs**, plus a separate measured transport trace. [Research report](docs/manuscript.md) · [Aggregate results](results/tables.csv) · [Backline reproduction](docs/backline_cpu.md)
+In the main distance-5 surface-code comparison at a **15 µs classical service deadline**, ordinary PyMatching succeeded on time on **41.011%** of shots, deadline-aware routing on **27.494%**, and correlated PyMatching on **6.257%**. Correlated matching had the lowest logical error rate. The project also runs both matching modes through a compiled **PennyLane Backline CPU** placement. The original archive contains **4,465,296 policy observations across 11 runs**, plus a separate measured transport trace. [Research report](docs/manuscript.md) · [Aggregate results](results/tables.csv) · [Backline reproduction](docs/backline_cpu.md)
+
+A [follow-up study](docs/review-validation.md) tested two alternative latency predictors and a native C++ router on fresh held-out inputs. At 15 µs, native ordinary matching returned 92.12% of results correctly and on time; native routing reached 88.88%. The study includes matching over variable-length Catalyst CPU messages and compares direct calls, persistent sessions and compiled QNode invocations on identical inputs.
 
 ## Contents
 
@@ -187,7 +189,7 @@ python scripts/verify_results.py "$run_dir"
 python -m qec_routing.cli plot --run-dir "$run_dir"
 ```
 
-The Linux beta-1 ABI carries eight bytes of detector bits followed by a four-byte decoder ID. ID 0 uses the ordinary graph and ID 1 uses the correlated graph. The native responder returns the logical prediction and the executed ID. The compiled circuit checks the response through a pair of simulated readouts, including the decoder-ID echo. The path supports at most 64 detectors and one binary logical observable. `--backend native_matching` calls the same shared library directly. `--backend portable_cpu` uses Python and takes no `--library` option. [Responder source](native/backline_matching.cpp) · [Compiled dispatch](src/qec_routing/backline_cpu.py) · [Linux benchmark configuration](configs/experiments/backline_cpu.json)
+The Linux beta-1 ABI carries eight bytes of detector bits followed by a four-byte decoder ID. ID 0 uses the ordinary graph and ID 1 uses the correlated graph. The native responder returns the logical prediction and the executed ID. The compiled circuit checks the response through a pair of simulated readouts, including the decoder-ID echo. This legacy beta-1 path supports at most 64 detectors and one binary logical observable. `--backend native_matching` calls the same shared library directly. `--backend portable_cpu` uses Python and takes no `--library` option. [Responder source](native/backline_matching.cpp) · [Compiled dispatch](src/qec_routing/backline_cpu.py) · [Linux benchmark configuration](configs/experiments/backline_cpu.json)
 
 ## Reproducing and verifying the results
 
@@ -250,7 +252,7 @@ Analysis and plotting reconstruct results from the recorded observations. Indepe
 ## Limitations
 
 - The study uses simulated errors and batch-one synchronous execution on one laptop. The reported delays are host service measurements. Physical syndrome acquisition, device feedback and queued decoder workloads require separate experiments.
-- Backline measurements cover the CPU memcpy placement and the pinned beta-1 callback ABI. The source audit also covers a newer beta-2 ABI. GPU, FPGA, RDMA and QPU execution are outside the measured scope.
+- Backline measurements cover CPU memcpy. The original QNode study uses the beta-1 callback ABI; the follow-up validates beta 2 and a development Catalyst revision through the native runtime API. GPU, FPGA, RDMA and QPU execution are outside the measured scope.
 - Syndrome weight is a heuristic. Only the Steane workload provides prior-conditional model risk. The online latency estimator learns from selected paths and can carry stale estimates for less-used decoders.
 - Host load was uncontrolled. The repeated Windows processes show variation in absolute timely-success rates. The paired intervals quantify uncertainty within the recorded streams, and the available samples limit extreme-tail precision.
 - The joint endpoint, decoder roles and deadlines should be read alongside each workload's noise model, calibration prior and timing boundary. [Full limitations](LIMITATIONS.md)
