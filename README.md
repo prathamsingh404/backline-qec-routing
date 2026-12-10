@@ -1,10 +1,12 @@
 # Backline QEC Routing
 
-**A reproducible CPU study of deadline-aware decoder selection for quantum error correction.** The repository compares fixed and adaptive decoding policies on identical simulated syndromes. It measures whether each policy returns a correct logical prediction before the deadline, including the time it spends choosing a decoder.
+This project asks a practical question about quantum error correction. If two decoders have different accuracy and speed, can a small routing rule choose between them and get more correct answers back before a deadline?
 
-In the main distance-5 surface-code comparison at a **15 µs classical service deadline**, ordinary PyMatching succeeded on time on **41.011%** of shots, deadline-aware routing on **27.494%**, and correlated PyMatching on **6.257%**. Correlated matching had the lowest logical error rate. The project also runs both matching modes through a compiled **PennyLane Backline CPU** placement. The original archive contains **4,465,296 policy observations across 11 runs**, plus a separate measured transport trace. [Research report](docs/manuscript.md) · [Aggregate results](results/tables.csv) · [Backline reproduction](docs/backline_cpu.md)
+The experiments use Steane and rotated surface codes, ordinary and correlated PyMatching, and CPU execution through PennyLane Backline. Every policy gets the same simulated errors. The benchmark records the answer, the decoder it chose, and the time spent extracting features, making the choice, decoding and updating its estimates.
 
-A [follow-up study](docs/review-validation.md) tested two alternative latency predictors and a native C++ router on fresh held-out inputs. At 15 µs, native ordinary matching returned 92.12% of results correctly and on time; native routing reached 88.88%. The study includes matching over variable-length Catalyst CPU messages and compares direct calls, persistent sessions and compiled QNode invocations on identical inputs.
+**Ordinary matching was the best choice in the main distance-5 deadline experiment and every cell of the later held-out comparison.** At a 15 µs deadline in the follow-up, ordinary matching in C++ returned **92.12%** of answers correctly and on time. The C++ router reached **88.88%**. The work also produced a matching coprocessor adapter, checks for the upstream Steane example, and measurements through actual Backline CPU transport sessions. [Follow-up report](docs/review-validation.md) · [Original report](docs/manuscript.md)
+
+The repository includes source code, experiment configs, raw compressed records, tables and figures. The original archive has 4,465,296 policy observations across 11 runs. The follow-up adds 864,000 Python policy observations and 432,000 native policy observations, plus separate runtime checks. Policies deliberately reuse the same inputs, so these counts include repeated evaluations of a syndrome.
 
 ## Contents
 
@@ -15,17 +17,21 @@ A [follow-up study](docs/review-validation.md) tested two alternative latency pr
 - [Routing policies](#routing-policies)
 - [Experimental design and metrics](#experimental-design-and-metrics)
 - [Measured results](#measured-results)
+  - [Held-out follow-up](#held-out-follow-up)
 - [Running Backline on Linux](#running-backline-on-linux)
 - [Reproducing and verifying the results](#reproducing-and-verifying-the-results)
+- [A small upstream contribution](#a-small-upstream-contribution)
 - [Repository map](#repository-map)
 - [Limitations](#limitations)
 - [Citation and license](#citation-and-license)
 
 ## Research question
 
-**Can a policy choose a QEC decoder from the observed syndrome and recent decoder timings, then deliver more correct logical predictions on time than either fixed decoder?** Decoders can trade lower logical error rates for longer or more variable execution times. At a tight service deadline, a method with a better logical error rate can therefore deliver fewer usable results. Policy overhead matters because feature extraction, choice, and state updates consume the same time budget as decoding.
+A decoder reads error signals, or syndromes, and predicts which logical correction is needed. A more accurate decoder can take longer to answer. The routing rule tries to reserve the slower decoder for shots where its extra work is useful, while meeting a service deadline.
 
-Backline supplies compilation, placement, transport and coprocessor execution. Existing Backline work measures latency for fixed placements and includes a hierarchical Ising-plus-PyMatching example. Decoder-switching research already investigates combining weak and strong decoders. This repository evaluates the narrower question of **paired, per-shot timely logical success** for explicit policies, charging their measured decision cost and retaining the outcomes and latencies needed to audit the comparison. The research gap is scoped to the inspected sources and revisions. [Source inventory](docs/research/source_inventory.md) · [Benchmark coverage](docs/research/benchmark_coverage_matrix.md) · [Related work](docs/research/related_work.md) · [Gap analysis](docs/research/gap_analysis.md)
+The difficult part is paying for that choice. Reading the syndrome, predicting the runtime and updating the policy all take time. The main measure here is the fraction of shots where the answer is both correct and on time.
+
+Backline supplies compilation, placement, transport and coprocessor execution. Existing Backline work measures latency for fixed placements and includes a hierarchical Ising-plus-PyMatching example. Decoder-switching research already investigates combining weak and strong decoders. Here, each policy is tested on the same shots and charged for the time it spends choosing. The raw outcomes and timings are saved so the comparison can be checked. The source audit records which implementations and benchmarks informed the experiment. [Source inventory](docs/research/source_inventory.md) · [Benchmark coverage](docs/research/benchmark_coverage_matrix.md) · [Related work](docs/research/related_work.md) · [Gap analysis](docs/research/gap_analysis.md)
 
 ## Quick start
 
@@ -36,7 +42,7 @@ Backline supplies compilation, placement, transport and coprocessor execution. E
 | Portable benchmark | Git, `uv`, and an ordinary CPU. Use the Python 3.11 environment in `uv.lock`. | Tests ran on Windows and Ubuntu under WSL2. The archived main portable experiments used Windows, CPython 3.11.16, Stim 1.16.0 and PyMatching 2.4.0. |
 | Compiled Backline and native callback | x86-64 Linux, Python 3.12 with `venv`, Git, GCC with C++20 support, Clang, LLD, CMake, Ninja, and Linux BLAS/OpenMP libraries. Use the separate pinned beta-1 environment. | Ubuntu 24.04 under WSL2 with CPython 3.12.3 on an AMD Ryzen 7 260. |
 
-Install `uv` using the [official installation guide](https://docs.astral.sh/uv/getting-started/installation/). These commands work in PowerShell and Bash and run the portable path.
+Start with the portable benchmark. Install `uv` using its official instructions, then run the commands below in PowerShell or Bash. [Install uv](https://docs.astral.sh/uv/getting-started/installation/)
 
 ```sh
 git clone https://github.com/prathamsingh404/backline-qec-routing.git
@@ -85,7 +91,7 @@ flowchart LR
 3. **Time and score** each synchronous call. The service clock starts when the prepared syndrome enters the router and ends after the logical prediction and policy update. Feature extraction, policy logic, decoding and state updates are measured inside that interval. Simulator sampling, model construction, offline calibration and CSV output are measured separately or sit outside the service interval.
 4. **Archive** the shot records, configuration and runtime metadata. The analyzer computes logical failure and deadline failure jointly, with per-policy and per-segment summaries.
 
-The portable backend calls Python-facing implementations. The Linux study adds a direct C++ matching callback and a compiled Backline QNode using the same C++ responder. All three accept a prepared syndrome and return a logical prediction. [Architecture and timing boundaries](docs/architecture.md) · [Backline execution path](docs/research/backline_architecture.md)
+The portable backend calls Python-facing implementations. The Linux experiments add direct C++ calls, persistent Backline CPU sessions and a compiled QNode. All three accept a prepared syndrome and return a logical prediction. [Architecture and timing boundaries](docs/architecture.md) · [Backline execution path](docs/research/backline_architecture.md)
 
 ## Workloads and decoders
 
@@ -110,9 +116,11 @@ The benchmark accepts successive noise probabilities to model shifts between sho
 | `deadline_fixed` | Uses the deadline policy with the initial calibrated latency estimates held fixed. |
 | `deadline_no_weight` | Prefers the stronger role whenever projected completion fits, with no syndrome-weight calculation. |
 | `confidence` | Applies the deadline rule using the prior-conditional CSS failure risk. Available for Steane. |
+| `deadline_refresh` | Uses the online deadline rule, forcing a call to the least recently used decoder after 32 intervening decisions to refresh its estimate. That call is charged to the policy. |
+| `deadline_quantile` | Uses the calibration p75 for each decoder in syndrome-weight bins 0–3, 4–9 and 10+. Bins with fewer than eight samples use the pooled p75. |
 | `drift` | Lowers the weight threshold when recent observed syndrome weight rises above its calibration reference. |
 
-For the deadline policies, projected completion includes elapsed work, the estimated remaining policy cost and the estimated selected decode cost. When the preferred role exceeds the remaining budget, the policy checks the alternative. If neither is projected to fit, it records a fallback and runs the role with the lower estimate. The selected decoder runs to completion. [Policy implementation](src/qec_routing/routing.py) · [Decision and calibration details](docs/architecture.md#routing-and-deadlines)
+For the deadline policies, projected completion includes elapsed work, the estimated remaining policy cost and the estimated selected decode cost. When the preferred role exceeds the remaining budget, the policy checks the alternative. If neither is projected to fit, it records a fallback and runs the role with the lower estimate. The selected decoder runs to completion. The refresh policy can override the preferred choice when its sampling interval expires. [Policy implementation](src/qec_routing/routing.py) · [Decision and calibration details](docs/architecture.md#routing-and-deadlines)
 
 ## Experimental design and metrics
 
@@ -129,6 +137,30 @@ For the deadline policies, projected completion includes elapsed work, the estim
 The initial studies use seeds 101, 211 and 307 and separate calibration streams. The 100,000-shot seed-809 holdout and interleaved study share their evaluation inputs. The interleaved replay rotates the order of six policies across 128-shot blocks, maintaining separate history for each policy. This probes timing-order effects seen when timing an entire policy in one block. Stationary memoryless-policy LERs have Wilson intervals. Paired block-bootstrap intervals preserve aligned shots and describe uncertainty within the measured streams. [Statistics and design details](docs/manuscript.md) · [Run configuration](configs/experiments/interleaved.json)
 
 ## Measured results
+
+### Held-out follow-up
+
+The first results left two questions. Were the latency estimates too crude, and was Python taking too much of the deadline? The follow-up tested both. Its config and decision rules were written down before collecting the new timings.
+
+Each timing process ran 12,000 shots at each seed, at deadlines of 6 and 15 µs. The order of policy execution rotated after every 64 shots. There were three Python processes and three native processes, all pinned to Linux logical CPU 2 with numerical library threads limited to one. Seed 1429 was repeated across sessions to check timing variation on the same inputs. Each session also used one new seed, 1433, 1439 or 1447. The table averages the six equal-size cells per deadline. [Protocol](docs/review-protocol.md) · [Raw follow-up data](review-results)
+
+| Implementation and policy | Correct and on time at 6 µs | Correct and on time at 15 µs |
+| --- | ---: | ---: |
+| Python ordinary matching | 10.65% | 85.58% |
+| Python correlated matching | 0.44% | 41.04% |
+| Python original online estimate | 1.31% | 71.58% |
+| Python frozen estimate | 2.44% | 67.94% |
+| Python periodic refresh | 0.23% | 71.84% |
+| Python weight-conditioned p75 estimate | 1.19% | 80.61% |
+| C++ ordinary matching | 64.07% | 92.12% |
+| C++ correlated matching | 12.52% | 59.70% |
+| C++ deadline router | 52.24% | 88.88% |
+
+The weight-conditioned rule was the best of the new Python alternatives at 15 µs. It reduced mean absolute prediction error from 5.01 to 4.25 µs, but selected ordinary matching on every one of its 72,000 evaluated decisions. It therefore produced the same logical predictions as the ordinary baseline and spent extra time deciding.
+
+The native router made its decision in an average of 0.036 µs. It selected correlated matching on about 11.57% of shots and still lost 3.25 percentage points to its native ordinary baseline at 15 µs. Across the six cells the deficits ranged from 0.18 to 9.89 points. Two paired 95% intervals included zero. Ordinary matching had the higher point estimate in every cell.
+
+These comparisons use each implementation's own static baseline. The native timer starts with packed detector bits and stops inside C++. The Python benchmark includes its own dispatch and feature costs. Differences across the two implementations include those timing boundaries, separate calibration runs and host conditions. [Per-session effects and intervals](review-results/policy-comparisons.csv) · [Full interpretation](docs/review-validation.md)
 
 ### Distance-5 surface memory on Windows
 
@@ -173,6 +205,8 @@ At 1 ms, the compiled QNode recorded one timely success for correlated matching,
 
 ## Running Backline on Linux
 
+### Reproduce the beta-1 QNode study
+
 Use the separate Python 3.12 environment in the [Linux reproduction guide](docs/backline_cpu.md#linux-reproduction). It pins Backline revision `7d9f3660f3a647e513974629209e633eeacad2a7`, PennyLane and Lightning `0.46.0b1`, and Catalyst `0.16.0b1`. The guide installs the matched packages, runs the official CPU example and verifies all eight Steane replies through the compiled path. [Pinned package list](results/backline-evidence/linux-packages.txt) · [Known-answer output](results/backline-evidence/steane.jsonl)
 
 With that environment activated and `CATALYST_ROOT` configured as described in the guide, use Bash from the repository root.
@@ -191,7 +225,104 @@ python -m qec_routing.cli plot --run-dir "$run_dir"
 
 The Linux beta-1 ABI carries eight bytes of detector bits followed by a four-byte decoder ID. ID 0 uses the ordinary graph and ID 1 uses the correlated graph. The native responder returns the logical prediction and the executed ID. The compiled circuit checks the response through a pair of simulated readouts, including the decoder-ID echo. This legacy beta-1 path supports at most 64 detectors and one binary logical observable. `--backend native_matching` calls the same shared library directly. `--backend portable_cpu` uses Python and takes no `--library` option. [Responder source](native/backline_matching.cpp) · [Compiled dispatch](src/qec_routing/backline_cpu.py) · [Linux benchmark configuration](configs/experiments/backline_cpu.json)
 
+### Beta-2 adapter and variable-length messages
+
+The follow-up uses a separate six-argument callback for Catalyst beta 2. Each session loads its own detector error model and owns both matching graphs. The decoder ID arrives as a separate argument. The implementation validates the input length, detector indices, role and output capacity before returning a logical prediction and an echoed role.
+
+The adapter passed reference checks using the actual CPU controller, coprocessor and memcpy plugins at these payload sizes:
+
+| Surface memory | Detectors | Packed request | Frame |
+| --- | ---: | ---: | --- |
+| Distance 3, three rounds | 24 | 3 bytes | BL16, padded to eight bytes |
+| Distance 5, five rounds | 120 | 15 bytes | BLV |
+| Distance 7, seven rounds | 336 | 42 bytes | BLV |
+
+The build was checked against Catalyst release revision `60832953` and development revision `1491c61b`. The full QNode experiment uses the matched beta-1 frontend. The newer checks call Catalyst's native runtime API directly. [Adapter](native/review/matching.cpp) · [Contract tests](native/review/check_adapter.cpp) · [Version audit](docs/review-validation.md#current-callback-and-runtime-boundaries)
+
+### Direct calls, persistent sessions and QNode calls
+
+The follow-up also timed the same distance-3 inputs and alternating decoder IDs through each path. There were three sessions per ABI, with seeds 1481, 1483 and 1487 and 512 shots per path.
+
+| Path | Range of session medians |
+| --- | ---: |
+| Beta-1 direct callback | 3.11–3.46 µs |
+| Beta-1 persistent memcpy session | 3.10–3.83 µs |
+| Beta-1 compiled QNode invocation | 1.23–1.76 ms |
+| Beta-2 direct callback | 2.54–3.50 µs |
+| Beta-2 persistent memcpy session | 3.15–3.88 µs |
+
+Each persistent session spans its 32-shot timing block. Warm-up calls happen outside the measurement. Each returned role, prediction and label is compared across paths. The QNode measurement includes argument handling, circuit execution and simulated readouts. These numbers describe the cost seen at the chosen API boundary. [Per-session medians and p99](review-results/matched-runtime.csv) · [Measurement code](scripts/review_runtime.py)
+
+### Build the newer runtime example
+
+Use x86-64 Linux and the matching Python environment described in the follow-up guide. The following Bash commands build the native example from pinned sources. Run them from the repository root.
+
+```bash
+set -eu
+work=$(mktemp -d)
+bash scripts/build_matching.sh "$work/matching"
+
+git init -q "$work/catalyst"
+git -C "$work/catalyst" fetch --depth 1 \
+  https://github.com/PennyLaneAI/catalyst.git \
+  60832953cd728876053e27671561e5d2ef493f41
+git -C "$work/catalyst" checkout -q --detach FETCH_HEAD
+
+cmake -S native/review -B "$work/build" -G Ninja \
+  -DCMAKE_BUILD_TYPE=Release \
+  -DCATALYST_SOURCE="$work/catalyst" \
+  -DMATCHING_BUILD="$work/matching"
+cmake --build "$work/build" -j4
+ctest --test-dir "$work/build" --output-on-failure
+
+lib="$work/build/lib"
+uv run --frozen python scripts/review_runtime.py --mode current \
+  --adapter "$lib/libmatching_b2.so" \
+  --runtime "$lib" \
+  --timers "$lib/libreview_timers.so" \
+  --shots 128 \
+  --out "$work/runtime-check"
+```
+
+The last command checks both matching roles against Python reference predictions at all three distances. A successful run finishes with `status: complete` in its `metadata.json`. The old and new libraries must run in separate processes. For the native routing experiment, use `--mode native` and the held-out seeds and shot counts in the protocol. [Complete follow-up commands](docs/review-validation.md#reproduce)
+
 ## Reproducing and verifying the results
+
+### Write a small experiment
+
+Save the following as `runs/my-study.json`, creating `runs/` first. This example runs three policies on 1,000 surface-memory shots at two deadlines.
+
+```json
+{
+  "shots": 1000,
+  "warmup": 128,
+  "seeds": [1709],
+  "deadlines_us": [6, 15],
+  "policies": ["static_fast", "static_strong", "deadline"],
+  "block_shots": 64,
+  "cases": [
+    {
+      "name": "z3-example",
+      "code": "surface",
+      "distance": 3,
+      "rounds": 3,
+      "basis": "z",
+      "prior": 0.008,
+      "noise": [0.008],
+      "threshold": 3
+    }
+  ]
+}
+```
+
+```sh
+uv run --frozen qec-routing validate --config runs/my-study.json
+uv run --frozen qec-routing benchmark --config runs/my-study.json
+```
+
+`shots` is the number of evaluation inputs per seed and case. `warmup` supplies a separate calibration stream. `prior` fixes the decoder model, while `noise` supplies the probabilities used to generate successive equal-length segments. For example, `[0.002, 0.016, 0.002]` models a burst between quieter periods. `threshold` is the count of active detectors at which the weight rule prefers the second decoder.
+
+The runner evaluates every combination of case, seed, deadline and policy. The example produces 6,000 policy observations. `block_shots` determines how frequently execution order rotates. Both static roles and every adaptive policy replay the same evaluation inputs. Validate a new config before starting a long run. [Configuration checks](src/qec_routing/config.py)
 
 ### Choose a study
 
@@ -229,11 +360,37 @@ uv run --frozen python scripts/report_tables.py --results results --out runs/rep
 
 Analysis and plotting reconstruct results from the recorded observations. Independent replay also regenerates the detector and logical-observable streams, so it requires compatible Stim sampling behavior. Platform, CPU vector width and library changes can affect the byte hashes. Timing and timing-dependent choices vary between acquisitions.
 
-### Verification evidence
+### Rebuild the follow-up tables
 
-- **Portable tests.** The 18 automated tests passed on Windows and Ubuntu. Coverage includes exhaustive repetition and Steane checks, independently generated Steane syndromes, X/Z surface-memory batch equivalence, causal routing, deadline fallback and data analysis. The GitHub workflow runs the portable suite on Windows and Ubuntu. [Tests](tests) · [Workflow](.github/workflows/cpu.yml)
+Run the report script with the original Linux Python 3.12 environment from the runtime guide active. It checks equal input hashes and matching outputs across the measured paths, then writes the two follow-up CSV tables.
+
+```bash
+PYTHONPATH=src python scripts/report_review.py --root review-results
+```
+
+The three Python follow-up runs use the regular run format. The native and runtime records have their own columns and are read by `report_review.py`. Their metadata identifies the loaded adapter by SHA-256. The installed Python package versions describe the environment; the runtime mode identifies which native library was used.
+
+### Tests and CI
+
+- **Portable tests.** The 19 automated tests passed on Windows and Ubuntu. Coverage includes exhaustive repetition and Steane checks, independently generated Steane syndromes, X/Z surface-memory batch equivalence, causal routing, deadline fallback and data analysis. The GitHub workflow runs the portable suite on Windows and Ubuntu. [Tests](tests) · [Workflow](.github/workflows/cpu.yml)
 - **Compiled execution.** The official CPU demo and eight Steane known-answer checks ran under Linux. A fresh package installation rebuilt the responder from source and replayed all 144 smoke observations. Native checks exercised invalid inputs, repeated setup and teardown, both decoder IDs, and concurrent calls under AddressSanitizer and UndefinedBehaviorSanitizer. [Linux verification](docs/backline_cpu.md) · [Native tests](native/tests)
-- **Archived results.** Independent replay checked 55,296 Linux observations against reference predictions across the three paths. Across the complete archive, all 4,465,296 policy observations were checked, and all 11 committed configuration hashes match their acquisition manifests. [Replay implementation](scripts/verify_results.py) · [Acceptance criteria and evidence](REQUIREMENTS_MATRIX.md)
+- **Archived results.** Independent replay checked 55,296 Linux observations against reference predictions across the three paths. In the original archive, all 4,465,296 policy observations were checked, and all 11 committed configuration hashes match their acquisition manifests. [Replay implementation](scripts/verify_results.py) · [Acceptance criteria and evidence](REQUIREMENTS_MATRIX.md)
+
+The optional `Backline CPU integration` workflow is available under **Actions → Backline CPU integration → Run workflow**. It builds the pinned matching library and Catalyst CPU plugins, runs the native checks, tests BL16 and BLV messages, and installs the beta-1 wheels for a compiled QNode check. The workflow passed on Ubuntu. The regular portable workflow runs on pushes and pull requests on Windows and Ubuntu. [Integration workflow](.github/workflows/backline-integration.yml) · [Successful integration run](https://github.com/prathamsingh404/backline-qec-routing/actions/runs/48521494412)
+
+### If a run fails
+
+- A workload digest mismatch during replay means the regenerated input bytes differ from the recorded stream. Check the run's Stim version, platform and CPU vector behavior. The summary and plotting commands read the archived records directly.
+- The beta-1 adapter needs its matched Catalyst wheel. Use the dedicated Linux environment in the runtime guide when running the compiled example.
+- The native driver creates a new output directory for each run. Give `--out` a fresh path when rerunning it.
+- CPU numbers for `taskset` depend on the host. The follow-up used logical CPU 2 and, for runtime sessions, CPUs 2 and 4. Check the CPUs available to your process before copying those affinity settings.
+- Each failed benchmark retains its configuration and a failed status in `metadata.json`. Read that error before attempting to analyze the directory.
+
+## A small upstream contribution
+
+The smallest candidate is the Steane CPU known-answer test. It checks every three-bit syndrome for both decoder IDs and verifies four invalid-buffer cases against the upstream function. The CMake version also checks the callback type against `TransportABI.h`. This can be reviewed independently of the routing experiments.
+
+The PyMatching adapter is a larger candidate because it brings an extra dependency and a graph lifecycle to maintain. Its current version keeps the model in a session context and has contract tests for payload length, decoder IDs and buffer sizes. The proposal document describes the scope for a maintainer discussion. [Steane test](native/tests/check_upstream_steane.cpp) · [Matching adapter](native/review/matching.cpp) · [Contribution proposal](docs/upstream/contribution_proposal.md)
 
 ## Repository map
 
@@ -243,7 +400,11 @@ Analysis and plotting reconstruct results from the recorded observations. Indepe
 | [`native/`](native) | C++ matching responder, native transport timer, and native correctness checks. |
 | [`scripts/`](scripts) | Pinned native build, runtime known-answer check, record replay and aggregate reporting. |
 | [`configs/experiments/`](configs/experiments) | Versioned experiment inputs, deadlines, noise schedules and policies. |
-| [`results/`](results) | Raw measured records, summaries, figures and transport evidence. |
+| [`results/`](results) | Original measured records, summaries, figures and transport evidence. |
+| [`review-results/`](review-results) | Held-out Python and native routing runs, matched runtime measurements, and derived comparisons. |
+| [`native/review/`](native/review) | Beta-2 adapter, native routing timer, CPU runtime build and contract checks. |
+| [`docs/review-validation.md`](docs/review-validation.md) | Follow-up results, ABI checks, timing boundaries and reproduction commands. |
+| [`output/pdf/backline-routing-followup.pdf`](output/pdf/backline-routing-followup.pdf) | One-page technical note with the main follow-up findings. |
 | [`docs/manuscript.md`](docs/manuscript.md) | Research question, experimental protocol, statistical results and interpretation. |
 | [`docs/research/`](docs/research) | Upstream source audit, prior work and benchmark coverage. |
 | [`docs/upstream/contribution_proposal.md`](docs/upstream/contribution_proposal.md) | Proposed upstream known-answer test and measured example, with ABI adoption notes. |
@@ -253,8 +414,8 @@ Analysis and plotting reconstruct results from the recorded observations. Indepe
 
 - The study uses simulated errors and batch-one synchronous execution on one laptop. The reported delays are host service measurements. Physical syndrome acquisition, device feedback and queued decoder workloads require separate experiments.
 - Backline measurements cover CPU memcpy. The original QNode study uses the beta-1 callback ABI; the follow-up validates beta 2 and a development Catalyst revision through the native runtime API. GPU, FPGA, RDMA and QPU execution are outside the measured scope.
-- Syndrome weight is a heuristic. Only the Steane workload provides prior-conditional model risk. The online latency estimator learns from selected paths and can carry stale estimates for less-used decoders.
-- Host load was uncontrolled. The repeated Windows processes show variation in absolute timely-success rates. The paired intervals quantify uncertainty within the recorded streams, and the available samples limit extreme-tail precision.
+- Syndrome weight is a heuristic. Only Steane has a model-based risk estimate. The follow-up tests periodic sampling to refresh old latency estimates, but the cost of those probes also falls inside the deadline.
+- Host load was uncontrolled in the original Windows trials. The Linux follow-up pins CPU affinity and limits library threads, but other work can still compete for the physical core. The paired intervals quantify uncertainty within the recorded streams, and the available samples limit extreme-tail precision.
 - The joint endpoint, decoder roles and deadlines should be read alongside each workload's noise model, calibration prior and timing boundary. [Full limitations](LIMITATIONS.md)
 
 ## Citation and license
