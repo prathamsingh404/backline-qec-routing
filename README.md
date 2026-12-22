@@ -427,3 +427,7 @@ When citing a measurement, include the repository, the source commit in that run
 Run `uv run --frozen qec-routing validate --config configs/experiments/smoke.json` from the repository root. The bundled smoke configuration should report three cases. Validation checks the case fields and input values without collecting decoder timings. If a study fails validation, compare its case keys with the smoke file and check that each share is numeric and the three shares sum to one.
 
 Run `uv run --frozen pytest -q tests/test_config_contract.py` to check malformed inputs and confirm that changing the input lists after parsing cannot silently change the study.
+
+## Checking a completed smoke run
+
+After a benchmark, run `qec-routing analyze --run-dir RUN_DIR` and `python scripts/verify_results.py RUN_DIR` on the same directory. The smoke study produced 36 summary rows and the independent replay checked 3,600 policy-shot records. These counts check completeness. They do not establish a routing advantage.

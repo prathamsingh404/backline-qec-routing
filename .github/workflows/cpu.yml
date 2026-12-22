@@ -15,5 +15,8 @@ jobs:
       - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
       - run: uv sync --python 3.11 --frozen --extra test
       - run: uvx ruff@0.17.8 check src tests
-      - run: uv run --frozen pytest -q
+      - run: |
+          uv pip install --python .venv coverage==7.18.0
+          uv run --no-sync python -m coverage run --branch --source=qec_routing -m pytest -q
+          uv run --no-sync python -m coverage report --skip-covered
       - run: uv run --frozen qec-routing validate --config configs/experiments/smoke.json
