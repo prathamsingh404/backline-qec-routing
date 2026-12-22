@@ -1,4 +1,4 @@
-from dataclasses import dataclass, fields
+from dataclasses import dataclass, fields, replace
 import json
 import math
 from pathlib import Path
@@ -60,6 +60,7 @@ def read_config(path):
     for k in ("seeds", "deadlines_us", "policies", "cases"):
         require(isinstance(data[k], list) and data[k], f"{k} must be a nonempty list")
     for k in ("seeds", "deadlines_us", "policies"):
+        require(all(type(item) in (str, int, float) for item in data[k]), f"invalid {k} entry")
         require(len(set(data[k])) == len(data[k]), f"duplicate {k}")
     require(all(integer(s, 0) and s < 2**32 for s in data["seeds"]), "invalid seed")
     require(all(type(d) in (int,float) and math.isfinite(d) and d >= .001
@@ -69,6 +70,8 @@ def read_config(path):
     require(set(data["policies"]) <= set(POLICIES), "unknown policy")
     cases = []
     for raw in data["cases"]:
+        require(isinstance(raw, dict) and {"name","code","noise","prior"} <= raw.keys()
+                and raw.keys() <= {field.name for field in fields(Case)}, "invalid case fields")
         c = Case(**raw)
         require(isinstance(c.name, str) and c.name and c.name not in [x.name for x in cases],
                 "each case needs a unique name")
@@ -77,7 +80,7 @@ def read_config(path):
                 all(probability(p) for p in c.noise), "invalid equal-length noise segments")
         require(probability(c.prior) and 0 < c.prior < .5, "prior must be in (0, 0.5)")
         require(integer(c.threshold, 0) and probability(c.risk_threshold), "invalid threshold")
-        require(len(c.shares) == 3 and all(probability(p) for p in c.shares) and
+        require(isinstance(c.shares, (list,tuple)) and len(c.shares) == 3 and all(probability(p) for p in c.shares) and
                 math.isclose(sum(c.shares), 1, abs_tol=1e-12), "expected X,Y,Z shares summing to 1")
         if c.code == "surface":
             require(c.distance in (3,5,7) and integer(c.rounds) and c.basis in ("x","z"),
@@ -88,6 +91,6 @@ def read_config(path):
         require("shares" not in raw or c.code == "steane", "shares apply only to Steane")
         require("confidence" not in data["policies"] or c.code == "steane",
                 "model-based confidence requires Steane")
-        cases.append(c)
+        cases.append(replace(c,noise=tuple(c.noise),shares=tuple(c.shares)))
     return Study(data["shots"], data["warmup"], tuple(data["seeds"]), tuple(data["deadlines_us"]),
                  tuple(data["policies"]), tuple(cases), data["block_shots"])

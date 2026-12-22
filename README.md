@@ -421,3 +421,9 @@ The PyMatching adapter is a larger candidate because it brings an extra dependen
 ## Citation and license
 
 When citing a measurement, include the repository, the source commit in that run's `metadata.json`, the run ID, and the configuration. Use the software citation for the implementation and the research report for experimental context. This independent repository is distributed under the Apache License 2.0. [Software citation](CITATION.cff) · [Research report](docs/manuscript.md) · [License](LICENSE)
+
+## Checking a study before running it
+
+Run `uv run --frozen qec-routing validate --config configs/experiments/smoke.json` from the repository root. The bundled smoke configuration should report three cases. Validation checks the case fields and input values without collecting decoder timings. If a study fails validation, compare its case keys with the smoke file and check that each share is numeric and the three shares sum to one.
+
+Run `uv run --frozen pytest -q tests/test_config_contract.py` to check malformed inputs and confirm that changing the input lists after parsing cannot silently change the study.
